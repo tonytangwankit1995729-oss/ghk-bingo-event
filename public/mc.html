@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC Dashboard - GHK Bingo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mc-page">
+  <div class="mc-container" id="login-view">
+    <div class="mc-card" style="max-width: 400px; margin: 100px auto;">
+      <h3>MC Login</h3>
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p id="login-error" style="color: #e53e3e;"></p>
+      <p style="margin-top:12px; font-size:0.85rem; color:#718096;">Default password: GHKBingo2026</p>
+    </div>
+  </div>
+
+  <div class="mc-container" id="dashboard" style="display:none;">
+    <h1>🎛️ MC Control Panel</h1>
+    <p id="stats">Players: 0 | Winners: 0/18 | Registration: Open</p>
+
+    <div class="mc-grid">
+      <div class="mc-card">
+        <h3>Enter Drawn Number</h3>
+        <input type="number" id="number-input" min="1" max="75" placeholder="1-75" />
+        <button onclick="enterNumber()">Enter (Pending)</button>
+        <div id="pending-display" style="margin: 12px 0; font-size: 1.5rem; font-weight: bold; color: #d69e2e;"></div>
+        <button class="success" onclick="confirmNumber()" id="confirm-btn" disabled>Confirm & Publish</button>
+        <hr style="margin: 16px 0;">
+        <h4>Correct Latest Number</h4>
+        <input type="number" id="correct-input" min="1" max="75" placeholder="New number" />
+        <button class="danger" onclick="correctLatest()">Correct (with warning)</button>
+      </div>
+
+      <div class="mc-card">
+        <h3>Controls</h3>
+        <button onclick="closeRegistration()">Close Registration</button>
+        <p style="margin-top: 16px; font-size: 0.9rem; color: #718096;">
+          Only confirmed numbers are used for Bingo validation. Server timestamps used for ranking.
+        </p>
+        <div id="called-display" style="margin-top: 16px; font-weight: bold; word-break: break-all;"></div>
+      </div>
+
+      <div class="mc-card">
+        <h3>Pending Bingo Claims</h3>
+        <div id="claims-list" class="claims-list"></div>
+      </div>
+
+      <div class="mc-card">
+        <h3>Current Winners (can remove)</h3>
+        <div id="winners-list" class="claims-list"></div>
+      </div>
+    </div>
+
+    <div class="mc-card" style="margin-top: 20px;">
+      <h3>Audit Log (recent)</h3>
+      <div id="audit-list" class="audit-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const evtSource = new EventSource('/events');
+    let password = localStorage.getItem('mcPassword') || '';
+
+    async function login() {
+      password = document.getElementById('password').value;
+      try {
+        const res = await fetch('/api/mc/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('mcPassword', password);
+        document.getElementById('login-view').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      }
+    }
+
+    async function apiCall(endpoint, body = {}) {
+      body.password = password;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function enterNumber() {
+      const num = document.getElementById('number-input').value;
+      try {
+        await apiCall('/api/mc/enter-number', { number: num });
+        document.getElementById('number-input').value = '';
+      } catch (err) { alert(err.message); }
+    }
+
+    async function confirmNumber() {
+      try { await apiCall('/api/mc/confirm-number'); } catch (err) { alert(err.message); }
+    }
+
+    async function correctLatest() {
+      const newNum = document.getElementById('correct-input').value;
+      if (!confirm(`Correct the latest number to ${newNum}? This will be audited and visible to all.`)) return;
+      try {
+        await apiCall('/api/mc/correct-latest', { newNumber: newNum });
+        document.getElementById('correct-input').value = '';
+      } catch (err) { alert(err.message); }
+    }
+
+    async function closeRegistration() {
+      if (!confirm('Close registration? No more players can join.')) return;
+      try { await apiCall('/api/mc/close-registration'); } catch (err) { alert(err.message); }
+    }
+
+    async function approveClaim(claimId) {
+      try { await apiCall('/api/mc/approve-claim', { claimId }); } catch (err) { alert(err.message); }
+    }
+
+    async function rejectClaim(claimId) {
+      try { await apiCall('/api/mc/reject-claim', { claimId }); } catch (err) { alert(err.message); }
+    }
+
+    async function removeWinner(playerId, name) {
+      if (!confirm(`Remove ${name} from winners? The next eligible verified player will move up.`)) return;
+      try { await apiCall('/api/mc/remove-winner', { playerId }); } catch (err) { alert(err.message); }
+    }
+
+    function updateMC(state) {
+      document.getElementById('stats').textContent =
+        `Players: ${state.playersCount || 0} | Winners: ${state.winners?.length || 0}/18 | Registration: ${state.registrationOpen ? 'Open' : 'Closed'}`;
+
+      const pendingEl = document.getElementById('pending-display');
+      const confirmBtn = document.getElementById('confirm-btn');
+      if (state.pendingNumber) {
+        pendingEl.textContent = `Pending: ${state.pendingNumber} — Confirm to publish?`;
+        confirmBtn.disabled = false;
+      } else {
+        pendingEl.textContent = '';
+        confirmBtn.disabled = true;
+      }
+
+      document.getElementById('called-display').textContent =
+        'Confirmed numbers: ' + (state.calledNumbers || []).join(', ');
+
+      const claimsEl = document.getElementById('claims-list');
+      claimsEl.innerHTML = (state.pendingClaims || []).map(c => `
+        <div>
+          <span>${escapeHtml(c.name)} <small>(${new Date(c.timestamp).toLocaleTimeString()})</small></span>
+          <span>
+            <button class="success" onclick="approveClaim('${c.claimId}')">Approve</button>
+            <button class="danger" onclick="rejectClaim('${c.claimId}')">Reject</button>
+          </span>
+        </div>
+      `).join('') || '<div>No pending claims</div>';
+
+      const winnersEl = document.getElementById('winners-list');
+      winnersEl.innerHTML = (state.winners || []).map(w => `
+        <div>
+          <span>#${w.rank} ${escapeHtml(w.name)} (${w.prize})</span>
+          <button class="danger" onclick="removeWinner('${w.playerId}', '${escapeHtml(w.name).replace(/'/g, "\\'")}')">Remove</button>
+        </div>
+      `).join('') || '<div>No winners yet</div>';
+
+      const auditEl = document.getElementById('audit-list');
+      auditEl.innerHTML = (state.auditLog || []).slice().reverse().map(a => `
+        <div>${new Date(a.time).toLocaleTimeString()} — ${JSON.stringify(a)}</div>
+      `).join('') || '<div>No audit entries</div>';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    evtSource.addEventListener('publicState', (e) => {
+      const state = JSON.parse(e.data);
+      updateMC({ ...window.lastMC || {}, ...state });
+    });
+
+    evtSource.addEventListener('mcState', (e) => {
+      const state = JSON.parse(e.data);
+      window.lastMC = state;
+      updateMC(state);
+    });
+
+    if (password) {
+      document.getElementById('password').value = password;
+      login();
+    }
+  </script>
+</body>
+</html>
