@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register for Bingo - GHK Event</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="register-page">
+  <div class="register-card" id="register-form">
+    <h1>🎉 GHK Bingo</h1>
+    <p>Enter your full name to receive your unique e-Bingo card</p>
+    <input type="text" id="name" placeholder="Your Full Name" maxlength="50" autofocus />
+    <button onclick="register()">Get My Bingo Card</button>
+    <p id="error" style="color: #e53e3e; margin-top: 12px;"></p>
+  </div>
+
+  <div class="register-card" id="card-view" style="display:none;">
+    <h1>Your e-Bingo Card</h1>
+    <p id="player-name"></p>
+    <div id="bingo-card" class="bingo-card"></div>
+    <button class="claim-btn" id="claim-btn" onclick="claimBingo()" disabled>Claim BINGO!</button>
+    <p id="claim-status"></p>
+    <p style="margin-top: 20px; font-size: 0.9rem; color: #718096;">Keep this page open. Numbers update in real time.</p>
+  </div>
+
+  <script>
+    const evtSource = new EventSource('/events');
+    let playerId = null;
+    let myCard = null;
+    let calledNumbers = [];
+
+    async function register() {
+      const name = document.getElementById('name').value.trim();
+      if (name.length < 2) {
+        document.getElementById('error').textContent = 'Please enter your full name';
+        return;
+      }
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+        playerId = data.playerId;
+        myCard = data.card;
+        localStorage.setItem('bingoPlayerId', playerId);
+        localStorage.setItem('bingoPlayerName', data.name);
+        localStorage.setItem('bingoCard', JSON.stringify(data.card));
+        document.getElementById('player-name').textContent = data.name;
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('card-view').style.display = 'block';
+        renderCard();
+      } catch (err) {
+        document.getElementById('error').textContent = err.message;
+      }
+    }
+
+    function renderCard() {
+      if (!myCard) return;
+      const headers = ['B', 'I', 'N', 'G', 'O'];
+      let html = headers.map(h => `<div class="header">${h}</div>`).join('');
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = myCard[r][c];
+          const isFree = val === 'FREE';
+          const isMarked = isFree || calledNumbers.includes(val);
+          html += `<div class="cell ${isFree ? 'free' : ''} ${isMarked ? 'marked' : ''}">${val}</div>`;
+        }
+      }
+      document.getElementById('bingo-card').innerHTML = html;
+      document.getElementById('claim-btn').disabled = calledNumbers.length < 4;
+    }
+
+    evtSource.addEventListener('publicState', (e) => {
+      const state = JSON.parse(e.data);
+      calledNumbers = state.calledHistory || [];
+      if (state.currentNumber && !calledNumbers.includes(state.currentNumber)) {
+        calledNumbers.push(state.currentNumber);
+      }
+      renderCard();
+    });
+
+    async function claimBingo() {
+      if (!playerId) return;
+      document.getElementById('claim-btn').disabled = true;
+      try {
+        const res = await fetch('/api/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playerId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Claim failed');
+        document.getElementById('claim-status').textContent = 'Claim submitted! Waiting for MC approval...';
+        document.getElementById('claim-status').style.color = '#38a169';
+      } catch (err) {
+        document.getElementById('claim-status').textContent = err.message;
+        document.getElementById('claim-status').style.color = '#e53e3e';
+        document.getElementById('claim-btn').disabled = false;
+      }
+    }
+
+    // Restore session
+    const savedId = localStorage.getItem('bingoPlayerId');
+    const savedName = localStorage.getItem('bingoPlayerName');
+    if (savedId && savedName) {
+      playerId = savedId;
+      document.getElementById('player-name').textContent = savedName;
+      const savedCard = localStorage.getItem('bingoCard');
+      if (savedCard) {
+        myCard = JSON.parse(savedCard);
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('card-view').style.display = 'block';
+        renderCard();
+      }
+    }
+  </script>
+</body>
+</html>
