@@ -1,0 +1,13 @@
+{
+  "name": "ghk-bingo-event",
+  "version": "1.0.0",
+  "description": "Premium real-time Bingo event display for GHK corporate event",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simulate": "node simulate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
