@@ -3,49 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GHK Bingo Event — Public Display</title>
+  <title>Gleneagles Jingle-Jungle Bingo | 港怡聖誕「繽」紛樂</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="display-page">
   <div class="fullscreen-btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</div>
-  
+
+  <div class="accent pine-tl"></div>
+  <div class="accent bell-br"></div>
+
   <div class="container">
-    <!-- Left: QR Code -->
     <section class="section qr-section">
-      <h2>Join the Game</h2>
+      <h2>JOIN THE GAME | 加入遊戲</h2>
       <div id="qr-container">
         <img id="qr-code" alt="Scan to Register" />
       </div>
-      <p class="instruction">Scan the QR code, enter your full name and receive your unique e-Bingo card.</p>
+      <p class="instruction">Scan the QR code, enter your full name and get your e-Bingo card.<br>掃描二維碼，輸入姓名領取電子賓果卡。</p>
       <div id="reg-status" class="status open">Registration Open</div>
     </section>
 
-    <!-- Center: Current Number -->
     <section class="section number-section">
-      <h2>Latest Number</h2>
+      <h2>LATEST NUMBER · 最新號碼</h2>
       <div id="current-number" class="big-number">—</div>
       <div class="history">
-        <h3>Called Numbers</h3>
+        <h3>ALL CALLED NUMBERS · 所有已叫號碼</h3>
         <div id="history-list" class="history-numbers"></div>
       </div>
     </section>
 
-    <!-- Right: Winners -->
     <section class="section winners-section">
-      <h2>Winners</h2>
+      <h2>WINNERS | 得獎名單</h2>
       <div class="prize-group">
-        <h3 class="grand">Grand Prize</h3>
-        <ol id="grand-winners" class="winners-list grand"></ol>
+        <h3 class="grand">GRAND PRIZE · 大獎</h3>
+        <p class="sub-label">First 3 Quickest Winners | 首 3 名最快連線</p>
+        <div id="grand-winners" class="winners-list grand"></div>
       </div>
       <div class="prize-group">
-        <h3 class="medium">Medium Prize</h3>
-        <ol id="medium-winners" class="winners-list medium" start="4"></ol>
+        <h3 class="medium">SECOND PRIZE · 二獎</h3>
+        <p class="sub-label">4th – 25th Winners | 第 4 至 25 名得獎者</p>
+        <div id="medium-winners" class="winners-list medium grid-2col"></div>
       </div>
     </section>
   </div>
 
   <footer>
-    <p>GHK CORPORATE BINGO EVENT &nbsp;·&nbsp; REAL-TIME DISPLAY</p>
+    <p>Gleneagles Jingle-Jungle Bingo &nbsp;·&nbsp; 港怡聖誕「繽」紛樂 &nbsp;·&nbsp; Real-time Display</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>

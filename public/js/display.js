@@ -10,38 +10,52 @@ function updateDisplay(state) {
     statusEl.className = 'status closed';
   }
 
+  const called = state.calledHistory || [];
+  const current = state.currentNumber;
+
   const numEl = document.getElementById('current-number');
-  const newNum = state.currentNumber || '—';
+  const newNum = current || '—';
   if (String(numEl.textContent) !== String(newNum)) {
     numEl.textContent = newNum;
     numEl.classList.add('pulse');
-    setTimeout(() => numEl.classList.remove('pulse'), 600);
+    setTimeout(() => numEl.classList.remove('pulse'), 500);
   }
 
   const historyEl = document.getElementById('history-list');
-  historyEl.innerHTML = (state.calledHistory || []).map(n => `<span>${n}</span>`).join('');
+  if (called.length === 0) {
+    historyEl.innerHTML = '<span style="color:#A0AEC0;font-size:0.85rem;">Awaiting first number...</span>';
+  } else {
+    historyEl.innerHTML = called.map((n, i) => {
+      const isLatest = n === current && i === called.length - 1;
+      return `<span class="chip${isLatest ? ' latest' : ''}">${n}</span>`;
+    }).join('');
+  }
 
+  const winners = state.winners || [];
   const grandEl = document.getElementById('grand-winners');
   const mediumEl = document.getElementById('medium-winners');
-  const winners = state.winners || [];
-  const grand = winners.filter(w => w.rank <= 3);
-  const medium = winners.filter(w => w.rank > 3);
 
-  grandEl.innerHTML = grand.map(w => `
-    <li>
-      <span class="rank">${w.rank}</span>
-      <span class="name">${escapeHtml(w.name)}</span>
-      <span class="prize-badge">${w.prize}</span>
-    </li>
-  `).join('') || '<li style="opacity:0.6">Awaiting winners...</li>';
+  let grandHtml = '';
+  for (let r = 1; r <= 3; r++) {
+    const w = winners.find(x => x.rank === r);
+    if (w) {
+      grandHtml += `<div class="winner-slot grand"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">${escapeHtml(w.name)}</span></div>`;
+    } else {
+      grandHtml += `<div class="winner-slot grand empty"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">—</span></div>`;
+    }
+  }
+  grandEl.innerHTML = grandHtml;
 
-  mediumEl.innerHTML = medium.map(w => `
-    <li>
-      <span class="rank">${w.rank}</span>
-      <span class="name">${escapeHtml(w.name)}</span>
-      <span class="prize-badge">${w.prize}</span>
-    </li>
-  `).join('') || '<li style="opacity:0.6">Awaiting winners...</li>';
+  let mediumHtml = '';
+  for (let r = 4; r <= 25; r++) {
+    const w = winners.find(x => x.rank === r);
+    if (w) {
+      mediumHtml += `<div class="winner-slot"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">${escapeHtml(w.name)}</span></div>`;
+    } else {
+      mediumHtml += `<div class="winner-slot empty"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">—</span></div>`;
+    }
+  }
+  mediumEl.innerHTML = mediumHtml;
 }
 
 function escapeHtml(text) {
@@ -54,20 +68,17 @@ evtSource.addEventListener('publicState', (e) => {
   updateDisplay(JSON.parse(e.data));
 });
 
-// Initial load
 fetch('/api/public-state').then(r => r.json()).then(updateDisplay).catch(() => {});
 
-// QR code using client-side library
 function generateQR() {
   const registerUrl = window.location.origin + '/register.html';
   const qrEl = document.getElementById('qr-code');
-  // Use qrcodejs from CDN if available, fallback to simple
   if (typeof QRCode !== 'undefined') {
     const div = document.createElement('div');
     new QRCode(div, {
       text: registerUrl,
-      width: 280,
-      height: 280,
+      width: 220,
+      height: 220,
       correctLevel: QRCode.CorrectLevel.H
     });
     setTimeout(() => {
@@ -75,8 +86,7 @@ function generateQR() {
       if (img) qrEl.src = img.src;
     }, 100);
   } else {
-    // Fallback: use a public QR API (for demo)
-    qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(registerUrl)}`;
+    qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(registerUrl)}`;
   }
 }
 
