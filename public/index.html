@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHK Bingo Event — Public Display</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="display-page">
+  <div class="fullscreen-btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</div>
+  
+  <div class="container">
+    <!-- Left: QR Code -->
+    <section class="section qr-section">
+      <h2>Join the Game</h2>
+      <div id="qr-container">
+        <img id="qr-code" alt="Scan to Register" />
+      </div>
+      <p class="instruction">Scan the QR code, enter your full name and receive your unique e-Bingo card.</p>
+      <div id="reg-status" class="status open">Registration Open</div>
+    </section>
+
+    <!-- Center: Current Number -->
+    <section class="section number-section">
+      <h2>Latest Number</h2>
+      <div id="current-number" class="big-number">—</div>
+      <div class="history">
+        <h3>Called Numbers</h3>
+        <div id="history-list" class="history-numbers"></div>
+      </div>
+    </section>
+
+    <!-- Right: Winners -->
+    <section class="section winners-section">
+      <h2>Winners</h2>
+      <div class="prize-group">
+        <h3 class="grand">Grand Prize</h3>
+        <ol id="grand-winners" class="winners-list grand"></ol>
+      </div>
+      <div class="prize-group">
+        <h3 class="medium">Medium Prize</h3>
+        <ol id="medium-winners" class="winners-list medium" start="4"></ol>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>GHK CORPORATE BINGO EVENT &nbsp;·&nbsp; REAL-TIME DISPLAY</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="js/display.js"></script>
+</body>
+</html>
