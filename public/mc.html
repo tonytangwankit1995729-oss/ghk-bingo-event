@@ -3,61 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MC Control Panel · Gleneagles Bingo</title>
+  <title>MC Control Panel - GHK Bingo</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="mc-page">
-  <div class="mc-container" id="login-view">
-    <div class="mc-card login-card">
-      <h2>MC Login</h2>
-      <p>Gleneagles Jingle-Jungle Bingo</p>
+  <div class="mc-container">
+    <div id="login-view" class="mc-card login-card">
+      <h1>MC Login</h1>
       <input type="password" id="password" placeholder="Password" />
-      <button onclick="login()">Enter Dashboard</button>
+      <button class="btn-gold" onclick="login()">Login</button>
       <p id="login-error" class="error"></p>
-      <p class="hint">Password: GHKBingo2026</p>
     </div>
-  </div>
 
-  <div class="mc-container" id="dashboard" style="display:none;">
-    <header class="mc-header">
-      <div>
-        <h1>MC Control Panel</h1>
-        <p id="session-info">Session 1 · 12:15</p>
-      </div>
-      <div class="mc-stats" id="stats">Players: 0 · Winners: 0/25</div>
-    </header>
-
-    <div class="mc-grid">
-      <div class="mc-card">
-        <h3>Enter Drawn Number</h3>
-        <div class="input-row">
-          <input type="number" id="number-input" min="1" max="75" placeholder="1–75" />
-          <button onclick="enterNumber()">Set Pending</button>
+    <div id="dashboard" style="display:none;">
+      <div class="mc-header">
+        <div>
+          <h1>MC Control Panel</h1>
+          <p id="session-info">Session 1 · 12:15</p>
         </div>
-        <div id="pending-display" class="pending-box"></div>
-        <button class="btn-gold" onclick="confirmNumber()" id="confirm-btn" disabled>Confirm & Publish</button>
-        <hr>
-        <h4>Correct Latest</h4>
-        <div class="input-row">
-          <input type="number" id="correct-input" min="1" max="75" placeholder="New number" />
-          <button class="btn-danger" onclick="correctLatest()">Correct</button>
-        </div>
+        <div class="mc-stats" id="stats">Players: 0</div>
       </div>
 
-      <div class="mc-card">
-        <h3>Session Controls</h3>
-        <p class="session-times">Sessions: 12:15 · 13:15 · 14:15</p>
-        <div class="btn-stack">
-          <button onclick="closeRegistration()">Close Registration</button>
-          <button class="btn-gold" onclick="nextSession()">Next Session →</button>
-          <button class="btn-outline" onclick="refreshSession()">Refresh Current Session</button>
+      <div class="mc-grid">
+        <div class="mc-card">
+          <h3>Enter Number</h3>
+          <div class="input-row">
+            <input type="number" id="number-input" min="1" max="75" placeholder="1-75" />
+            <button onclick="enterNumber()">Enter</button>
+          </div>
+          <div id="pending-display" class="pending-box"></div>
+          <button class="btn-gold" id="confirm-btn" onclick="confirmNumber()" disabled>Confirm Number</button>
+          <hr>
+          <h4>Correct Latest</h4>
+          <div class="input-row">
+            <input type="number" id="correct-input" min="1" max="75" placeholder="New number" />
+            <button class="btn-danger" onclick="correctLatest()">Correct</button>
+          </div>
         </div>
-        <div id="called-display" class="called-box"></div>
-      </div>
 
-      <div class="mc-card full-width">
-        <h3>Live Winners <span class="sub">(auto-accepted · server time)</span></h3>
-        <div id="winners-list" class="winners-mc"></div>
+        <div class="mc-card">
+          <h3>Session Controls</h3>
+          <p class="session-times">Select session, then confirm</p>
+          <div class="input-row">
+            <select id="session-select" style="flex:1; padding:10px; border-radius:8px; border:1.5px solid #E2E8F0; font-family:inherit;">
+              <option value="1">Session 1 · 12:15</option>
+              <option value="2">Session 2 · 13:15</option>
+              <option value="3">Session 3 · 14:15</option>
+            </select>
+          </div>
+          <div class="btn-stack">
+            <button class="btn-gold" onclick="selectSession()">Confirm Session</button>
+            <button class="btn-outline" onclick="refreshSession()">Refresh Current Session</button>
+          </div>
+          <div id="called-display" class="called-box"></div>
+        </div>
+
+        <div class="mc-card full-width">
+          <h3>Live Winners <span class="sub">(auto-accepted · server time)</span></h3>
+          <div id="winners-list" class="winners-mc"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -117,24 +121,16 @@
       } catch (err) { alert(err.message); }
     }
 
-    async function closeRegistration() {
-      if (!confirm('Close registration for this session?')) return;
-      try { await apiCall('/api/mc/close-registration'); } catch (err) { alert(err.message); }
-    }
-
-    async function nextSession() {
-      if (!confirm('Advance to next session? This clears called numbers and winners for the current round.')) return;
-      try { await apiCall('/api/mc/next-session'); } catch (err) { alert(err.message); }
+    async function selectSession() {
+      const id = document.getElementById('session-select').value;
+      const labels = { '1': 'Session 1 · 12:15', '2': 'Session 2 · 13:15', '3': 'Session 3 · 14:15' };
+      if (!confirm(`Switch to ${labels[id]}? This clears called numbers and winners.`)) return;
+      try { await apiCall('/api/mc/select-session', { sessionId: parseInt(id, 10) }); } catch (err) { alert(err.message); }
     }
 
     async function refreshSession() {
       if (!confirm('Reset current session? Clears called numbers and winners but stays on same session.')) return;
       try { await apiCall('/api/mc/refresh-session'); } catch (err) { alert(err.message); }
-    }
-
-    async function removeWinner(playerId, name) {
-      if (!confirm(`Remove ${name}?`)) return;
-      try { await apiCall('/api/mc/remove-winner', { playerId }); } catch (err) { alert(err.message); }
     }
 
     function formatTime(ts) {
@@ -145,9 +141,7 @@
 
     function updateMC(state) {
       document.getElementById('session-info').textContent = state.sessionLabel || 'Session';
-      document.getElementById('stats').textContent =
-        `Players: ${state.playersCount || 0} · Winners: ${state.winners?.length || 0}/25 · Reg: ${state.registrationOpen ? 'Open' : 'Closed'}`;
-
+      document.getElementById('stats').textContent = `Players: ${state.playersCount || 0} · Winners: ${state.winners?.length || 0}/25`;
       const pendingEl = document.getElementById('pending-display');
       const confirmBtn = document.getElementById('confirm-btn');
       if (state.pendingNumber) {
@@ -158,10 +152,8 @@
         pendingEl.style.display = 'none';
         confirmBtn.disabled = true;
       }
-
-      document.getElementById('called-display').textContent =
-        state.calledNumbers?.length ? 'Called: ' + state.calledNumbers.join(', ') : 'No numbers yet';
-
+      const called = state.calledNumbers || state.calledHistory || [];
+      document.getElementById('called-display').textContent = called.length ? 'Called: ' + called.join(', ') : 'No numbers called yet';
       const winnersEl = document.getElementById('winners-list');
       const winners = state.winners || [];
       if (winners.length === 0) {
@@ -169,31 +161,17 @@
       } else {
         winnersEl.innerHTML = winners.map(w => `
           <div class="winner-row ${w.rank <= 3 ? 'grand' : ''}">
-            <span class="rank">${String(w.rank).padStart(2, '0')}</span>
-            <span class="name">${escapeHtml(w.name)}</span>
+            <span class="rank">#${String(w.rank).padStart(2,'0')}</span>
+            <span class="name">${w.name}</span>
             <span class="time">${formatTime(w.timestamp)}</span>
-            <span class="prize">${w.prize}</span>
-            <button class="btn-danger small" onclick="removeWinner('${w.playerId}', '${escapeHtml(w.name).replace(/'/g, "\\'")}')">Remove</button>
+            <span class="prize">${w.prize || ''}</span>
           </div>
         `).join('');
       }
     }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    evtSource.addEventListener('publicState', (e) => {
-      const s = JSON.parse(e.data);
-      if (window.lastMC) updateMC({ ...window.lastMC, ...s });
-    });
-    evtSource.addEventListener('mcState', (e) => {
-      const s = JSON.parse(e.data);
-      window.lastMC = s;
-      updateMC(s);
-    });
+    evtSource.addEventListener('mcState', (e) => updateMC(JSON.parse(e.data)));
+    evtSource.addEventListener('publicState', (e) => updateMC(JSON.parse(e.data)));
 
     if (password) {
       document.getElementById('password').value = password;
