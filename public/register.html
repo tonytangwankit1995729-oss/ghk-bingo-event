@@ -65,6 +65,11 @@
         document.getElementById('player-name').textContent = data.name;
         document.getElementById('register-form').style.display = 'none';
         document.getElementById('card-view').style.display = 'block';
+        try {
+          const stateRes = await fetch('/api/state');
+          const state = await stateRes.json();
+          calledNumbers = state.calledHistory || [];
+        } catch (e) {}
         renderCard();
       } catch (err) {
         document.getElementById('error').textContent = err.message;
@@ -125,7 +130,6 @@
       }
     }
 
-    // Always start fresh — clear any previous card so a new scan gets a new registration
     localStorage.removeItem('bingoPlayerId');
     localStorage.removeItem('bingoPlayerName');
     localStorage.removeItem('bingoCard');
