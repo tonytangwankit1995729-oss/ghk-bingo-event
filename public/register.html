@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register for Bingo - GHK Event</title>
   <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.cdnfonts.com/css/lazydog-2" rel="stylesheet">
 </head>
 <body class="register-page">
   <div class="register-card" id="register-form">
@@ -94,7 +95,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Claim failed');
-        document.getElementById('claim-status').textContent = 'Claim submitted! Waiting for MC approval...';
+        document.getElementById('claim-status').textContent = data.success ? `Bingo! Rank #${data.rank} · ${data.prize}` : 'Claim submitted!';
         document.getElementById('claim-status').style.color = '#38a169';
       } catch (err) {
         document.getElementById('claim-status').textContent = err.message;
@@ -103,7 +104,6 @@
       }
     }
 
-    // Restore session
     const savedId = localStorage.getItem('bingoPlayerId');
     const savedName = localStorage.getItem('bingoPlayerName');
     if (savedId && savedName) {
