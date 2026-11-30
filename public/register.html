@@ -116,28 +116,21 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Claim failed');
-        document.getElementById('claim-status').textContent = data.success ? `Bingo! Rank #${data.rank} · ${data.prize}` : 'Claim submitted!';
-        document.getElementById('claim-status').style.color = '#006064';
+        document.getElementById('claim-status').textContent = `Bingo! Rank #${data.rank} · ${data.prize} · Claimed at ${new Date(data.timestamp).toLocaleTimeString()}`;
+        document.getElementById('claim-status').style.color = '#38a169';
       } catch (err) {
         document.getElementById('claim-status').textContent = err.message;
-        document.getElementById('claim-status').style.color = '#c53030';
+        document.getElementById('claim-status').style.color = '#e53e3e';
         document.getElementById('claim-btn').disabled = false;
       }
     }
 
-    const savedId = localStorage.getItem('bingoPlayerId');
-    const savedName = localStorage.getItem('bingoPlayerName');
-    if (savedId && savedName) {
-      playerId = savedId;
-      document.getElementById('player-name').textContent = savedName;
-      const savedCard = localStorage.getItem('bingoCard');
-      if (savedCard) {
-        myCard = JSON.parse(savedCard);
-        document.getElementById('register-form').style.display = 'none';
-        document.getElementById('card-view').style.display = 'block';
-        renderCard();
-      }
-    }
+    // Always start fresh — clear any previous card so a new scan gets a new registration
+    localStorage.removeItem('bingoPlayerId');
+    localStorage.removeItem('bingoPlayerName');
+    localStorage.removeItem('bingoCard');
+    playerId = null;
+    myCard = null;
   </script>
 </body>
 </html>
