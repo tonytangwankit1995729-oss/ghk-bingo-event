@@ -185,6 +185,23 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/mc/select-session' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unauthorized' })); return; }
+    const sid = parseInt(body.sessionId, 10);
+    if (sid < 1 || sid > 3) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Invalid session' })); return; }
+    state.currentSession = sid;
+    state.calledNumbers = [];
+    state.pendingNumber = null;
+    state.winners = [];
+    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ session: state.currentSession }));
+    return;
+  }
+
   if (pathname === '/api/claim' && req.method === 'POST') {
     const body = await parseBody(req);
     const player = state.players.get(body.playerId);
@@ -203,22 +220,6 @@ const server = http.createServer(async (req, res) => {
     const rank = state.winners.find(w => w.playerId === player.id).rank;
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, rank, timestamp, prize: rank <= 3 ? 'Grand Prize' : 'Second Prize' }));
-    return;
-  }
-
-  if (pathname === '/api/mc/next-session' && req.method === 'POST') {
-    const body = await parseBody(req);
-    if (body.password !== MC_PASSWORD) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unauthorized' })); return; }
-    if (state.currentSession >= 3) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Already on final session' })); return; }
-    state.currentSession += 1;
-    state.calledNumbers = [];
-    state.pendingNumber = null;
-    state.winners = [];
-    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
-    broadcastPublic();
-    broadcastMC();
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ session: state.currentSession }));
     return;
   }
 
