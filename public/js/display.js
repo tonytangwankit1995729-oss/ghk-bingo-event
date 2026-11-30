@@ -10,6 +10,11 @@ function updateDisplay(state) {
     statusEl.className = 'status closed';
   }
 
+  const sessionEl = document.getElementById('session-label');
+  if (sessionEl && state.sessionLabel) {
+    sessionEl.textContent = state.sessionLabel;
+  }
+
   const called = state.calledHistory || [];
   const current = state.currentNumber;
 

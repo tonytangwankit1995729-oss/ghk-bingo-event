@@ -9,11 +9,34 @@
 <body class="display-page">
   <div class="fullscreen-btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</div>
 
-  <!-- Christmas watercolor decorations -->
-  <img src="assets/pine.png" class="deco pine-tl" alt="" />
-  <img src="assets/bell.png" class="deco bell-br" alt="" />
-  <img src="assets/snow.png" class="deco snow-tr" alt="" />
-  <img src="assets/pine.png" class="deco pine-bl" alt="" />
+  <svg class="deco pine-tl" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <g opacity="0.85">
+      <polygon points="60,8 20,70 100,70" fill="#2D5016"/>
+      <polygon points="60,28 15,95 105,95" fill="#3A6B1E"/>
+      <polygon points="60,48 10,120 110,120" fill="#4A7C2A"/>
+      <rect x="52" y="120" width="16" height="16" fill="#5D4037"/>
+      <circle cx="45" cy="55" r="4" fill="#C9A96E"/>
+      <circle cx="75" cy="80" r="3.5" fill="#E8D5B5"/>
+      <circle cx="40" cy="100" r="3" fill="#C9A96E"/>
+    </g>
+  </svg>
+  <svg class="deco bell-br" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+    <g opacity="0.8">
+      <path d="M50,15 C35,15 22,40 22,70 L78,70 C78,40 65,15 50,15 Z" fill="#C9A96E"/>
+      <ellipse cx="50" cy="70" rx="28" ry="6" fill="#B8956A"/>
+      <circle cx="50" cy="82" r="6" fill="#E8D5B5"/>
+      <path d="M50,8 L50,18" stroke="#B8956A" stroke-width="2"/>
+    </g>
+  </svg>
+  <svg class="deco snow-tr" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#A0C4E8" stroke-width="1.5" fill="none" opacity="0.7">
+      <line x1="40" y1="5" x2="40" y2="75"/>
+      <line x1="5" y1="40" x2="75" y2="40"/>
+      <line x1="15" y1="15" x2="65" y2="65"/>
+      <line x1="65" y1="15" x2="15" y2="65"/>
+      <circle cx="40" cy="40" r="8" fill="#E8F4FF" stroke="#A0C4E8"/>
+    </g>
+  </svg>
 
   <div class="container">
     <section class="section qr-section">
@@ -26,7 +49,7 @@
     </section>
 
     <section class="section number-section">
-      <h2>LATEST NUMBER · 最新號碼</h2>
+      <h2 id="session-label">Session 1 · 12:15</h2>
       <div id="current-number" class="big-number">—</div>
       <div class="history">
         <h3>ALL CALLED NUMBERS · 所有已叫號碼</h3>
