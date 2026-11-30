@@ -4,17 +4,22 @@ const path = require('path');
 const crypto = require('crypto');
 const url = require('url');
 
-// In-memory state
+const SESSIONS = [
+  { id: 1, time: '12:15', label: 'Session 1 · 12:15' },
+  { id: 2, time: '13:15', label: 'Session 2 · 13:15' },
+  { id: 3, time: '14:15', label: 'Session 3 · 14:15' }
+];
+
 const state = {
+  currentSession: 1,
   registrationOpen: true,
   players: new Map(),
   cardKeys: new Set(),
   calledNumbers: [],
   pendingNumber: null,
   auditLog: [],
-  pendingClaims: [],
   winners: [],
-  maxWinners: 18
+  maxWinners: 25
 };
 
 const MC_PASSWORD = 'GHKBingo2026';
@@ -72,12 +77,16 @@ function broadcast(event, data) {
 }
 
 function getPublicState() {
+  const session = SESSIONS.find(s => s.id === state.currentSession) || SESSIONS[0];
   return {
     registrationOpen: state.registrationOpen,
     currentNumber: state.calledNumbers.at(-1) || null,
-    calledHistory: state.calledNumbers.slice(-30),
-    winners: state.winners.map(w => ({ rank: w.rank, name: w.name, prize: w.prize })),
-    playersCount: state.players.size
+    calledHistory: state.calledNumbers,
+    winners: state.winners.map(w => ({ rank: w.rank, name: w.name, prize: w.prize, timestamp: w.timestamp })),
+    playersCount: state.players.size,
+    currentSession: state.currentSession,
+    sessionLabel: session.label,
+    sessionTime: session.time
   };
 }
 
@@ -90,12 +99,6 @@ function broadcastMC() {
     ...getPublicState(),
     pendingNumber: state.pendingNumber,
     calledNumbers: state.calledNumbers,
-    pendingClaims: state.pendingClaims.map(c => ({
-      claimId: c.claimId,
-      name: c.name,
-      timestamp: c.timestamp,
-      playerId: c.playerId
-    })),
     winners: state.winners,
     auditLog: state.auditLog.slice(-40)
   };
@@ -276,9 +279,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/claim' && req.method === 'POST') {
     const body = await parseBody(req);
     const player = state.players.get(body.playerId);
-    if (!player || player.hasClaimed || player.won || state.winners.length >= state.maxWinners) {
+    if (!player || player.won || state.winners.length >= state.maxWinners) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Cannot claim' }));
+      res.end(JSON.stringify({ error: 'Cannot claim or winners full' }));
       return;
     }
     if (!hasBingo(player.card, state.calledNumbers)) {
@@ -286,79 +289,71 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ error: 'No valid Bingo with confirmed numbers' }));
       return;
     }
-    const claimId = crypto.randomUUID();
     const timestamp = Date.now();
-    state.pendingClaims.push({ claimId, playerId: player.id, name: player.name, timestamp, card: player.card });
-    player.hasClaimed = true;
-    state.auditLog.push({ type: 'claim', name: player.name, timestamp });
-    broadcastMC();
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ claimId, pending: true, timestamp }));
-    return;
-  }
-
-  if (pathname === '/api/mc/approve-claim' && req.method === 'POST') {
-    const body = await parseBody(req);
-    if (body.password !== MC_PASSWORD) {
-      res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Unauthorized' }));
-      return;
-    }
-    const idx = state.pendingClaims.findIndex(c => c.claimId === body.claimId);
-    if (idx === -1) {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Claim not found' }));
-      return;
-    }
-    const claim = state.pendingClaims.splice(idx, 1)[0];
-    const player = state.players.get(claim.playerId);
-    if (!player || player.won) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Invalid' }));
-      return;
-    }
     state.winners.push({
       rank: state.winners.length + 1,
-      name: claim.name,
-      prize: state.winners.length < 3 ? 'Grand Prize' : 'Medium Prize',
-      timestamp: claim.timestamp,
-      playerId: claim.playerId,
-      claimId: claim.claimId
+      name: player.name,
+      prize: state.winners.length < 3 ? 'Grand Prize' : 'Second Prize',
+      timestamp,
+      playerId: player.id
     });
     player.won = true;
+    player.hasClaimed = true;
     state.winners.sort((a, b) => a.timestamp - b.timestamp);
     state.winners.forEach((w, i) => {
       w.rank = i + 1;
-      w.prize = w.rank <= 3 ? 'Grand Prize' : 'Medium Prize';
+      w.prize = w.rank <= 3 ? 'Grand Prize' : 'Second Prize';
     });
-    state.auditLog.push({ type: 'approved', name: claim.name, rank: state.winners.find(w => w.playerId === claim.playerId).rank, time: Date.now() });
+    state.auditLog.push({ type: 'auto_approved', name: player.name, rank: state.winners.find(w => w.playerId === player.id).rank, timestamp });
     broadcastPublic();
     broadcastMC();
+    const rank = state.winners.find(w => w.playerId === player.id).rank;
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ approved: true }));
+    res.end(JSON.stringify({ success: true, rank, timestamp, prize: rank <= 3 ? 'Grand Prize' : 'Second Prize' }));
     return;
   }
 
-  if (pathname === '/api/mc/reject-claim' && req.method === 'POST') {
+  if (pathname === '/api/mc/next-session' && req.method === 'POST') {
     const body = await parseBody(req);
     if (body.password !== MC_PASSWORD) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Unauthorized' }));
       return;
     }
-    const idx = state.pendingClaims.findIndex(c => c.claimId === body.claimId);
-    if (idx === -1) {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Not found' }));
+    if (state.currentSession >= 3) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Already on final session' }));
       return;
     }
-    const claim = state.pendingClaims.splice(idx, 1)[0];
-    const player = state.players.get(claim.playerId);
-    if (player) player.hasClaimed = false;
-    state.auditLog.push({ type: 'rejected', name: claim.name, time: Date.now() });
+    state.currentSession += 1;
+    state.calledNumbers = [];
+    state.pendingNumber = null;
+    state.winners = [];
+    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
+    state.auditLog.push({ type: 'next_session', session: state.currentSession, time: Date.now() });
+    broadcastPublic();
     broadcastMC();
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ rejected: true }));
+    res.end(JSON.stringify({ session: state.currentSession }));
+    return;
+  }
+
+  if (pathname === '/api/mc/refresh-session' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Unauthorized' }));
+      return;
+    }
+    state.calledNumbers = [];
+    state.pendingNumber = null;
+    state.winners = [];
+    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
+    state.auditLog.push({ type: 'refresh_session', session: state.currentSession, time: Date.now() });
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ refreshed: true, session: state.currentSession }));
     return;
   }
 
@@ -383,7 +378,7 @@ const server = http.createServer(async (req, res) => {
     }
     state.winners.forEach((w, i) => {
       w.rank = i + 1;
-      w.prize = w.rank <= 3 ? 'Grand Prize' : 'Medium Prize';
+      w.prize = w.rank <= 3 ? 'Grand Prize' : 'Second Prize';
     });
     state.auditLog.push({ type: 'removed_winner', name: removed.name, time: Date.now() });
     broadcastPublic();
