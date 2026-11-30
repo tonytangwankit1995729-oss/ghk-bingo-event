@@ -17,12 +17,21 @@
   </div>
 
   <div class="register-card" id="card-view" style="display:none;">
-    <h1>Your e-Bingo Card</h1>
-    <p id="player-name"></p>
-    <div id="bingo-card" class="bingo-card"></div>
-    <button class="claim-btn" id="claim-btn" onclick="claimBingo()" disabled>Claim BINGO!</button>
-    <p id="claim-status"></p>
-    <p style="margin-top: 20px; font-size: 0.9rem; color: #718096;">Keep this page open. Numbers update in real time.</p>
+    <div class="gleneagles-card">
+      <div class="card-header">
+        <div class="snowman">⛄</div>
+        <div class="title-block">
+          <h1>GLENEAGLES</h1>
+          <div class="bingo-title">b<span class="candle">🕯️</span>ngo</div>
+        </div>
+        <div class="candy">🍬</div>
+      </div>
+      <p id="player-name" class="player-label"></p>
+      <div id="bingo-card" class="star-grid"></div>
+      <button class="claim-btn" id="claim-btn" onclick="claimBingo()" disabled>CLAIm your BINGO!</button>
+      <p id="claim-status"></p>
+      <p class="keep-open">Keep this page open.<br>Numbers update in real time.</p>
+    </div>
   </div>
 
   <script>
@@ -61,14 +70,17 @@
 
     function renderCard() {
       if (!myCard) return;
-      const headers = ['B', 'I', 'N', 'G', 'O'];
-      let html = headers.map(h => `<div class="header">${h}</div>`).join('');
+      let html = '';
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
           const val = myCard[r][c];
           const isFree = val === 'FREE';
           const isMarked = isFree || calledNumbers.includes(val);
-          html += `<div class="cell ${isFree ? 'free' : ''} ${isMarked ? 'marked' : ''}">${val}</div>`;
+          if (isFree) {
+            html += `<div class="star-cell free ${isMarked ? 'marked' : ''}"><span class="bingo-star">BINGO!</span></div>`;
+          } else {
+            html += `<div class="star-cell ${isMarked ? 'marked' : ''}"><span class="num">${val}</span></div>`;
+          }
         }
       }
       document.getElementById('bingo-card').innerHTML = html;
@@ -96,10 +108,10 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Claim failed');
         document.getElementById('claim-status').textContent = data.success ? `Bingo! Rank #${data.rank} · ${data.prize}` : 'Claim submitted!';
-        document.getElementById('claim-status').style.color = '#38a169';
+        document.getElementById('claim-status').style.color = '#006064';
       } catch (err) {
         document.getElementById('claim-status').textContent = err.message;
-        document.getElementById('claim-status').style.color = '#e53e3e';
+        document.getElementById('claim-status').style.color = '#c53030';
         document.getElementById('claim-btn').disabled = false;
       }
     }
