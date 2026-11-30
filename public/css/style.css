@@ -34,20 +34,34 @@ body.display-page { background: #FFFFFF; }
 .history-numbers .chip { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; border: 1.5px solid var(--chip-border); background: #FFFFFF; color: var(--charcoal); }
 .history-numbers .chip.latest { background: var(--gold); color: #FFFFFF; border-color: var(--gold-deep); }
 
-/* Slot Machine — premium fallback */
+/* Slot Machine — premium image + overlay reels */
 .slot-section { width: 100%; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gold-light); display: flex; flex-direction: column; align-items: center; }
 .slot-section h3 { font-size: 0.72rem; margin-bottom: 6px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-.slot-machine { position: relative; width: 100%; max-width: 360px; background: linear-gradient(160deg, #1a2744 0%, #0f1c33 100%); border: 3px solid var(--gold); border-radius: 16px; padding: 14px 12px 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.slot-frame-img { display: none; }
-.reel-overlay { display: flex; gap: 10px; justify-content: center; width: 100%; }
-.reel-window { width: 70px; height: 78px; background: #FFFFFF; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 6px rgba(0,0,0,0.15); border: 2px solid var(--gold-deep); position: relative; }
-#reel-window-1, #reel-window-2, #reel-window-3 { left: auto; top: auto; }
-.digit { font-size: 2.6rem; font-weight: 800; color: #1A202C; font-family: 'Outfit', sans-serif; letter-spacing: -1px; }
-.spin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #FFFFFF; border: none; padding: 10px 28px; font-size: 0.95rem; font-weight: 800; border-radius: 10px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 3px 10px rgba(201,169,110,0.4); }
+.slot-machine { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.slot-frame-img { width: 100%; height: auto; display: block; border-radius: 12px; pointer-events: none; }
+.reel-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.reel-window {
+  position: absolute;
+  width: 15%;
+  height: 30%;
+  background: rgba(255,255,255,0.95);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+  border: 1px solid rgba(201,169,110,0.6);
+}
+#reel-window-1 { left: 24%; top: 31%; }
+#reel-window-2 { left: 42.5%; top: 31%; }
+#reel-window-3 { left: 61%; top: 31%; }
+.digit { font-size: 2rem; font-weight: 800; color: #1A202C; font-family: 'Outfit', sans-serif; letter-spacing: -1px; }
+.spin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #FFFFFF; border: none; padding: 10px 28px; font-size: 0.95rem; font-weight: 800; border-radius: 10px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 3px 10px rgba(201,169,110,0.4); position: relative; z-index: 2; }
 .spin-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.slot-status { font-size: 0.72rem; color: var(--gold-light); font-weight: 600; }
-.slot-status.spinning { color: #FFFFFF; }
+.slot-status { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+.slot-status.spinning { color: var(--gold-deep); }
 
 /* Winners */
 .winners-section { overflow: hidden; }
