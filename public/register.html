@@ -19,18 +19,21 @@
   <div class="register-card" id="card-view" style="display:none;">
     <div class="gleneagles-card">
       <div class="card-header">
-        <div class="snowman">⛄</div>
+        <img src="assets/card/image7.png" class="snowman-img" alt="snowman" />
         <div class="title-block">
           <h1>GLENEAGLES</h1>
-          <div class="bingo-title">b<span class="candle">🕯️</span>ngo</div>
+          <div class="bingo-title">
+            b<img src="assets/card/image9.png" class="candle-img" alt="candle" />ngo
+          </div>
         </div>
-        <div class="candy">🍬</div>
+        <img src="assets/card/image10.png" class="candy-img" alt="candy" />
       </div>
       <p id="player-name" class="player-label"></p>
       <div id="bingo-card" class="star-grid"></div>
       <button class="claim-btn" id="claim-btn" onclick="claimBingo()" disabled>CLAIm your BINGO!</button>
       <p id="claim-status"></p>
       <p class="keep-open">Keep this page open.<br>Numbers update in real time.</p>
+      <img src="assets/card/image8.png" class="bottom-deco" alt="" />
     </div>
   </div>
 
@@ -77,9 +80,15 @@
           const isFree = val === 'FREE';
           const isMarked = isFree || calledNumbers.includes(val);
           if (isFree) {
-            html += `<div class="star-cell free ${isMarked ? 'marked' : ''}"><span class="bingo-star">BINGO!</span></div>`;
+            html += `<div class="star-cell free ${isMarked ? 'marked' : ''}">
+              <img src="assets/card/image3.png" class="star-bg" alt="" />
+              <img src="assets/card/image5.png" class="bingo-text" alt="BINGO!" />
+            </div>`;
           } else {
-            html += `<div class="star-cell ${isMarked ? 'marked' : ''}"><span class="num">${val}</span></div>`;
+            html += `<div class="star-cell ${isMarked ? 'marked' : ''}">
+              <img src="assets/card/image1.png" class="star-bg" alt="" />
+              <span class="num">${val}</span>
+            </div>`;
           }
         }
       }
