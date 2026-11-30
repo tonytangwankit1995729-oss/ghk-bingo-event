@@ -80,13 +80,13 @@
           const isFree = val === 'FREE';
           const isMarked = isFree || calledNumbers.includes(val);
           if (isFree) {
-            html += `<div class="star-cell free ${isMarked ? 'marked' : ''}">
+            html += `<div class="star-cell free">
               <img src="assets/card/image3.png" class="star-bg" alt="" />
               <img src="assets/card/image5.png" class="bingo-text" alt="BINGO!" />
             </div>`;
           } else {
             html += `<div class="star-cell ${isMarked ? 'marked' : ''}">
-              <img src="assets/card/image1.png" class="star-bg" alt="" />
+              <img src="assets/card/${isMarked ? 'image3.png' : 'image1.png'}" class="star-bg" alt="" />
               <span class="num">${val}</span>
             </div>`;
           }
