@@ -543,20 +543,11 @@ footer {
   height: auto;
 }
 
-.star-cell.marked {
-  transform: none;
-  filter: none;
-}
-
-.star-cell.marked .star-bg {
-  filter: hue-rotate(40deg) saturate(2.5) brightness(1.4);
-}
-
 .star-cell.marked .num {
   color: #1A1A1A;
   font-size: 1.45rem;
   font-weight: 800;
-  text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+  text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
 
 .keep-open {
