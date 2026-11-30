@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gleneagles Jingle-Jungle Bingo | 港怡聖誕「繽」紛樂</title>
+  <title>Gleneagles Jingle-Jungle Bingo | 港怡聖誕「繃」紛樂</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="display-page">
   <div class="fullscreen-btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</div>
 
+  <!-- Christmas watercolor decorations (inline SVG — always visible) -->
   <svg class="deco pine-tl" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
     <g opacity="0.85">
       <polygon points="60,8 20,70 100,70" fill="#2D5016"/>
@@ -39,6 +40,7 @@
   </svg>
 
   <div class="container">
+    <!-- Left: QR (24%) -->
     <section class="section qr-section">
       <h2>JOIN THE GAME | 加入遊戲</h2>
       <div id="qr-container">
@@ -49,6 +51,7 @@
       <div id="player-count" class="player-count">Players joined: 0</div>
     </section>
 
+    <!-- Center: Numbers (42%) -->
     <section class="section number-section">
       <h2 id="session-label">Session 1 · 12:15</h2>
       <div id="current-number" class="big-number">—</div>
@@ -56,8 +59,29 @@
         <h3>ALL CALLED NUMBERS · 所有已叫號碼</h3>
         <div id="history-list" class="history-numbers"></div>
       </div>
+
+      <!-- New Slot Machine Draw Section -->
+      <div class="slot-section">
+        <h3>SLOT DRAW · 拉霸抽號</h3>
+        <div class="slot-machine">
+          <div class="slot-frame">
+            <div class="reel-window">
+              <div class="reel" id="reel-1"><span class="digit">0</span></div>
+            </div>
+            <div class="reel-window">
+              <div class="reel" id="reel-2"><span class="digit">0</span></div>
+            </div>
+            <div class="reel-window">
+              <div class="reel" id="reel-3"><span class="digit">0</span></div>
+            </div>
+          </div>
+          <button id="spin-btn" class="spin-btn">SPIN</button>
+        </div>
+        <div id="slot-status" class="slot-status">Ready to spin</div>
+      </div>
     </section>
 
+    <!-- Right: Winners (34%) -->
     <section class="section winners-section">
       <h2>WINNERS | 得獎名單</h2>
       <div class="prize-group">
@@ -74,7 +98,7 @@
   </div>
 
   <footer>
-    <p>Gleneagles Jingle-Jungle Bingo &nbsp;·&nbsp; 港怡聖誕「繽」紛樂 &nbsp;·&nbsp; Real-time Display</p>
+    <p>Gleneagles Jingle-Jungle Bingo &nbsp;·&nbsp; 港怡聖誕「繃」紛樂 &nbsp;·&nbsp; Real-time Display</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
