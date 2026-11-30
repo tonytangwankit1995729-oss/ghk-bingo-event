@@ -26,13 +26,13 @@
 
       <div class="mc-grid">
         <div class="mc-card">
-          <h3>Enter Number</h3>
+          <h3>Enter Drawn Number</h3>
           <div class="input-row">
-            <input type="number" id="number-input" min="1" max="75" placeholder="1-75" />
-            <button onclick="enterNumber()">Enter</button>
+            <input type="number" id="number-input" min="1" max="75" placeholder="1-75" onkeydown="if(event.key==='Enter'){event.preventDefault();enterNumber();}" />
+            <button onclick="enterNumber()">Set Pending</button>
           </div>
           <div id="pending-display" class="pending-box"></div>
-          <button class="btn-gold" id="confirm-btn" onclick="confirmNumber()" disabled>Confirm Number</button>
+          <button class="btn-gold" id="confirm-btn" onclick="confirmNumber()" disabled>Confirm & Publish</button>
           <hr>
           <h4>Correct Latest</h4>
           <div class="input-row">
@@ -102,19 +102,27 @@
 
     async function enterNumber() {
       const num = document.getElementById('number-input').value;
+      if (!num) return;
       try {
         await apiCall('/api/mc/enter-number', { number: num });
         document.getElementById('number-input').value = '';
+        document.getElementById('pending-display').textContent = 'Pending: ' + num;
+        document.getElementById('pending-display').style.display = 'block';
+        document.getElementById('confirm-btn').disabled = false;
       } catch (err) { alert(err.message); }
     }
 
     async function confirmNumber() {
-      try { await apiCall('/api/mc/confirm-number'); } catch (err) { alert(err.message); }
+      try {
+        await apiCall('/api/mc/confirm-number');
+        document.getElementById('pending-display').style.display = 'none';
+        document.getElementById('confirm-btn').disabled = true;
+      } catch (err) { alert(err.message); }
     }
 
     async function correctLatest() {
       const newNum = document.getElementById('correct-input').value;
-      if (!confirm(`Correct latest number to ${newNum}?`)) return;
+      if (!confirm('Correct latest number to ' + newNum + '?')) return;
       try {
         await apiCall('/api/mc/correct-latest', { newNumber: newNum });
         document.getElementById('correct-input').value = '';
@@ -124,7 +132,7 @@
     async function selectSession() {
       const id = document.getElementById('session-select').value;
       const labels = { '1': 'Session 1 · 12:15', '2': 'Session 2 · 13:15', '3': 'Session 3 · 14:15' };
-      if (!confirm(`Switch to ${labels[id]}? This clears called numbers and winners.`)) return;
+      if (!confirm('Switch to ' + labels[id] + '? This clears called numbers and winners.')) return;
       try { await apiCall('/api/mc/select-session', { sessionId: parseInt(id, 10) }); } catch (err) { alert(err.message); }
     }
 
@@ -141,11 +149,11 @@
 
     function updateMC(state) {
       document.getElementById('session-info').textContent = state.sessionLabel || 'Session';
-      document.getElementById('stats').textContent = `Players: ${state.playersCount || 0} · Winners: ${state.winners?.length || 0}/25`;
+      document.getElementById('stats').textContent = 'Players: ' + (state.playersCount || 0) + ' · Winners: ' + (state.winners?.length || 0) + '/25';
       const pendingEl = document.getElementById('pending-display');
       const confirmBtn = document.getElementById('confirm-btn');
       if (state.pendingNumber) {
-        pendingEl.textContent = `Pending: ${state.pendingNumber}`;
+        pendingEl.textContent = 'Pending: ' + state.pendingNumber;
         pendingEl.style.display = 'block';
         confirmBtn.disabled = false;
       } else {
@@ -159,14 +167,7 @@
       if (winners.length === 0) {
         winnersEl.innerHTML = '<div class="empty-note">No winners yet this session</div>';
       } else {
-        winnersEl.innerHTML = winners.map(w => `
-          <div class="winner-row ${w.rank <= 3 ? 'grand' : ''}">
-            <span class="rank">#${String(w.rank).padStart(2,'0')}</span>
-            <span class="name">${w.name}</span>
-            <span class="time">${formatTime(w.timestamp)}</span>
-            <span class="prize">${w.prize || ''}</span>
-          </div>
-        `).join('');
+        winnersEl.innerHTML = winners.map(w => '<div class="winner-row ' + (w.rank <= 3 ? 'grand' : '') + '"><span class="rank">#' + String(w.rank).padStart(2,'0') + '</span><span class="name">' + (w.name||'') + '</span><span class="time">' + formatTime(w.timestamp) + '</span><span class="prize">' + (w.prize||'') + '</span></div>').join('');
       }
     }
 
