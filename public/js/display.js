@@ -14,6 +14,10 @@ function updateDisplay(state) {
   if (sessionEl && state.sessionLabel) {
     sessionEl.textContent = state.sessionLabel;
   }
+  const playerCountEl = document.getElementById('player-count');
+  if (playerCountEl) {
+    playerCountEl.textContent = `Players joined: ${state.playersCount || 0}`;
+  }
 
   const called = state.calledHistory || [];
   const current = state.currentNumber;
