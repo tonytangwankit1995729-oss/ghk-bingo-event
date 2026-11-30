@@ -3,60 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MC Dashboard - GHK Bingo</title>
+  <title>MC Control Panel · Gleneagles Bingo</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="mc-page">
   <div class="mc-container" id="login-view">
-    <div class="mc-card" style="max-width: 400px; margin: 100px auto;">
-      <h3>MC Login</h3>
+    <div class="mc-card login-card">
+      <h2>MC Login</h2>
+      <p>Gleneagles Jingle-Jungle Bingo</p>
       <input type="password" id="password" placeholder="Password" />
-      <button onclick="login()">Login</button>
-      <p id="login-error" style="color: #e53e3e;"></p>
-      <p style="margin-top:12px; font-size:0.85rem; color:#718096;">Default password: GHKBingo2026</p>
+      <button onclick="login()">Enter Dashboard</button>
+      <p id="login-error" class="error"></p>
+      <p class="hint">Password: GHKBingo2026</p>
     </div>
   </div>
 
   <div class="mc-container" id="dashboard" style="display:none;">
-    <h1>🎛️ MC Control Panel</h1>
-    <p id="stats">Players: 0 | Winners: 0/18 | Registration: Open</p>
+    <header class="mc-header">
+      <div>
+        <h1>MC Control Panel</h1>
+        <p id="session-info">Session 1 · 12:15</p>
+      </div>
+      <div class="mc-stats" id="stats">Players: 0 · Winners: 0/25</div>
+    </header>
 
     <div class="mc-grid">
       <div class="mc-card">
         <h3>Enter Drawn Number</h3>
-        <input type="number" id="number-input" min="1" max="75" placeholder="1-75" />
-        <button onclick="enterNumber()">Enter (Pending)</button>
-        <div id="pending-display" style="margin: 12px 0; font-size: 1.5rem; font-weight: bold; color: #d69e2e;"></div>
-        <button class="success" onclick="confirmNumber()" id="confirm-btn" disabled>Confirm & Publish</button>
-        <hr style="margin: 16px 0;">
-        <h4>Correct Latest Number</h4>
-        <input type="number" id="correct-input" min="1" max="75" placeholder="New number" />
-        <button class="danger" onclick="correctLatest()">Correct (with warning)</button>
+        <div class="input-row">
+          <input type="number" id="number-input" min="1" max="75" placeholder="1–75" />
+          <button onclick="enterNumber()">Set Pending</button>
+        </div>
+        <div id="pending-display" class="pending-box"></div>
+        <button class="btn-gold" onclick="confirmNumber()" id="confirm-btn" disabled>Confirm & Publish</button>
+        <hr>
+        <h4>Correct Latest</h4>
+        <div class="input-row">
+          <input type="number" id="correct-input" min="1" max="75" placeholder="New number" />
+          <button class="btn-danger" onclick="correctLatest()">Correct</button>
+        </div>
       </div>
 
       <div class="mc-card">
-        <h3>Controls</h3>
-        <button onclick="closeRegistration()">Close Registration</button>
-        <p style="margin-top: 16px; font-size: 0.9rem; color: #718096;">
-          Only confirmed numbers are used for Bingo validation. Server timestamps used for ranking.
-        </p>
-        <div id="called-display" style="margin-top: 16px; font-weight: bold; word-break: break-all;"></div>
+        <h3>Session Controls</h3>
+        <p class="session-times">Sessions: 12:15 · 13:15 · 14:15</p>
+        <div class="btn-stack">
+          <button onclick="closeRegistration()">Close Registration</button>
+          <button class="btn-gold" onclick="nextSession()">Next Session →</button>
+          <button class="btn-outline" onclick="refreshSession()">Refresh Current Session</button>
+        </div>
+        <div id="called-display" class="called-box"></div>
       </div>
 
-      <div class="mc-card">
-        <h3>Pending Bingo Claims</h3>
-        <div id="claims-list" class="claims-list"></div>
+      <div class="mc-card full-width">
+        <h3>Live Winners <span class="sub">(auto-accepted · server time)</span></h3>
+        <div id="winners-list" class="winners-mc"></div>
       </div>
-
-      <div class="mc-card">
-        <h3>Current Winners (can remove)</h3>
-        <div id="winners-list" class="claims-list"></div>
-      </div>
-    </div>
-
-    <div class="mc-card" style="margin-top: 20px;">
-      <h3>Audit Log (recent)</h3>
-      <div id="audit-list" class="audit-list"></div>
     </div>
   </div>
 
@@ -108,7 +110,7 @@
 
     async function correctLatest() {
       const newNum = document.getElementById('correct-input').value;
-      if (!confirm(`Correct the latest number to ${newNum}? This will be audited and visible to all.`)) return;
+      if (!confirm(`Correct latest number to ${newNum}?`)) return;
       try {
         await apiCall('/api/mc/correct-latest', { newNumber: newNum });
         document.getElementById('correct-input').value = '';
@@ -116,63 +118,65 @@
     }
 
     async function closeRegistration() {
-      if (!confirm('Close registration? No more players can join.')) return;
+      if (!confirm('Close registration for this session?')) return;
       try { await apiCall('/api/mc/close-registration'); } catch (err) { alert(err.message); }
     }
 
-    async function approveClaim(claimId) {
-      try { await apiCall('/api/mc/approve-claim', { claimId }); } catch (err) { alert(err.message); }
+    async function nextSession() {
+      if (!confirm('Advance to next session? This clears called numbers and winners for the current round.')) return;
+      try { await apiCall('/api/mc/next-session'); } catch (err) { alert(err.message); }
     }
 
-    async function rejectClaim(claimId) {
-      try { await apiCall('/api/mc/reject-claim', { claimId }); } catch (err) { alert(err.message); }
+    async function refreshSession() {
+      if (!confirm('Reset current session? Clears called numbers and winners but stays on same session.')) return;
+      try { await apiCall('/api/mc/refresh-session'); } catch (err) { alert(err.message); }
     }
 
     async function removeWinner(playerId, name) {
-      if (!confirm(`Remove ${name} from winners? The next eligible verified player will move up.`)) return;
+      if (!confirm(`Remove ${name}?`)) return;
       try { await apiCall('/api/mc/remove-winner', { playerId }); } catch (err) { alert(err.message); }
     }
 
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+    }
+
     function updateMC(state) {
+      document.getElementById('session-info').textContent = state.sessionLabel || 'Session';
       document.getElementById('stats').textContent =
-        `Players: ${state.playersCount || 0} | Winners: ${state.winners?.length || 0}/18 | Registration: ${state.registrationOpen ? 'Open' : 'Closed'}`;
+        `Players: ${state.playersCount || 0} · Winners: ${state.winners?.length || 0}/25 · Reg: ${state.registrationOpen ? 'Open' : 'Closed'}`;
 
       const pendingEl = document.getElementById('pending-display');
       const confirmBtn = document.getElementById('confirm-btn');
       if (state.pendingNumber) {
-        pendingEl.textContent = `Pending: ${state.pendingNumber} — Confirm to publish?`;
+        pendingEl.textContent = `Pending: ${state.pendingNumber}`;
+        pendingEl.style.display = 'block';
         confirmBtn.disabled = false;
       } else {
-        pendingEl.textContent = '';
+        pendingEl.style.display = 'none';
         confirmBtn.disabled = true;
       }
 
       document.getElementById('called-display').textContent =
-        'Confirmed numbers: ' + (state.calledNumbers || []).join(', ');
-
-      const claimsEl = document.getElementById('claims-list');
-      claimsEl.innerHTML = (state.pendingClaims || []).map(c => `
-        <div>
-          <span>${escapeHtml(c.name)} <small>(${new Date(c.timestamp).toLocaleTimeString()})</small></span>
-          <span>
-            <button class="success" onclick="approveClaim('${c.claimId}')">Approve</button>
-            <button class="danger" onclick="rejectClaim('${c.claimId}')">Reject</button>
-          </span>
-        </div>
-      `).join('') || '<div>No pending claims</div>';
+        state.calledNumbers?.length ? 'Called: ' + state.calledNumbers.join(', ') : 'No numbers yet';
 
       const winnersEl = document.getElementById('winners-list');
-      winnersEl.innerHTML = (state.winners || []).map(w => `
-        <div>
-          <span>#${w.rank} ${escapeHtml(w.name)} (${w.prize})</span>
-          <button class="danger" onclick="removeWinner('${w.playerId}', '${escapeHtml(w.name).replace(/'/g, "\\'")}')">Remove</button>
-        </div>
-      `).join('') || '<div>No winners yet</div>';
-
-      const auditEl = document.getElementById('audit-list');
-      auditEl.innerHTML = (state.auditLog || []).slice().reverse().map(a => `
-        <div>${new Date(a.time).toLocaleTimeString()} — ${JSON.stringify(a)}</div>
-      `).join('') || '<div>No audit entries</div>';
+      const winners = state.winners || [];
+      if (winners.length === 0) {
+        winnersEl.innerHTML = '<div class="empty-note">No winners yet this session</div>';
+      } else {
+        winnersEl.innerHTML = winners.map(w => `
+          <div class="winner-row ${w.rank <= 3 ? 'grand' : ''}">
+            <span class="rank">${String(w.rank).padStart(2, '0')}</span>
+            <span class="name">${escapeHtml(w.name)}</span>
+            <span class="time">${formatTime(w.timestamp)}</span>
+            <span class="prize">${w.prize}</span>
+            <button class="btn-danger small" onclick="removeWinner('${w.playerId}', '${escapeHtml(w.name).replace(/'/g, "\\'")}')">Remove</button>
+          </div>
+        `).join('');
+      }
     }
 
     function escapeHtml(text) {
@@ -182,14 +186,13 @@
     }
 
     evtSource.addEventListener('publicState', (e) => {
-      const state = JSON.parse(e.data);
-      updateMC({ ...window.lastMC || {}, ...state });
+      const s = JSON.parse(e.data);
+      if (window.lastMC) updateMC({ ...window.lastMC, ...s });
     });
-
     evtSource.addEventListener('mcState', (e) => {
-      const state = JSON.parse(e.data);
-      window.lastMC = state;
-      updateMC(state);
+      const s = JSON.parse(e.data);
+      window.lastMC = s;
+      updateMC(s);
     });
 
     if (password) {
