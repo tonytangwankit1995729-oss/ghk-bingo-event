@@ -176,12 +176,32 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/mc/confirm-number' && req.method === 'POST') {
     const body = await parseBody(req);
     if (body.password !== MC_PASSWORD || state.pendingNumber == null) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'No pending or unauthorized' })); return; }
-    state.calledNumbers.push(state.pendingNumber);
+    const num = state.pendingNumber;
+    state.calledNumbers.push(num);
     state.pendingNumber = null;
     broadcastPublic();
     broadcastMC();
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ confirmed: true }));
+    res.end(JSON.stringify({ confirmed: num }));
+    return;
+  }
+
+  if (pathname === '/api/mc/correct-latest' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD || state.calledNumbers.length === 0) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Cannot correct' })); return; }
+    const oldNum = state.calledNumbers.pop();
+    const num = parseInt(body.newNumber, 10);
+    if (isNaN(num) || num < 1 || num > 75 || state.calledNumbers.includes(num)) {
+      state.calledNumbers.push(oldNum);
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Invalid new number' }));
+      return;
+    }
+    state.calledNumbers.push(num);
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ corrected: { from: oldNum, to: num } }));
     return;
   }
 
