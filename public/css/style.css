@@ -415,72 +415,148 @@ footer {
   box-shadow: 0 6px 20px rgba(201, 169, 110, 0.35);
 }
 
-.bingo-card {
+/* Gleneagles Christmas Bingo Card */
+.gleneagles-card {
+  background: linear-gradient(180deg, #E0F7FA 0%, #B2EBF2 100%);
+  border-radius: 24px;
+  padding: 20px 16px 24px;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 100, 120, 0.15);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.snowman, .candy {
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+
+.title-block h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #006064;
+  margin: 0;
+  letter-spacing: 1px;
+  font-family: 'Outfit', sans-serif;
+}
+
+.bingo-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #00838F;
+  font-family: 'Lazydog', 'Outfit', cursive;
+  margin-top: -4px;
+}
+
+.bingo-title .candle {
+  font-size: 1.2rem;
+  margin: 0 2px;
+}
+
+.player-label {
+  font-size: 0.95rem;
+  color: #006064;
+  font-weight: 600;
+  margin: 4px 0 12px;
+}
+
+.star-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin: 20px auto;
-  max-width: 360px;
+  gap: 10px;
+  margin: 12px 0 16px;
+  justify-items: center;
 }
 
-.bingo-card .header {
-  background: linear-gradient(135deg, #C9A96E, #B8956A);
+.star-cell {
+  width: 64px;
+  height: 64px;
+  background: #00695C;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+}
+
+.star-cell .num {
   color: #FFFFFF;
+  font-family: 'Lazydog', 'Outfit', cursive;
+  font-size: 1.35rem;
   font-weight: 700;
-  padding: 10px 4px;
-  text-align: center;
-  border-radius: 8px;
-  font-size: 1rem;
-  letter-spacing: 1px;
+  position: relative;
+  z-index: 1;
 }
 
-.bingo-card .cell {
-  background: #F8FAFC;
-  border: 1.5px solid #E2E8F0;
-  padding: 14px 4px;
-  text-align: center;
-  font-weight: 700;
-  font-size: 1.15rem;
-  border-radius: 8px;
-  transition: all 0.2s;
-  color: var(--charcoal);
+.star-cell.free {
+  background: linear-gradient(135deg, #FFD54F, #FFB300);
+  clip-path: none;
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  box-shadow: 0 0 12px rgba(255, 193, 7, 0.5);
 }
 
-.bingo-card .cell.free {
-  background: linear-gradient(135deg, #C9A96E, #E8D5B5);
-  color: #1A202C;
-  border-color: #B8956A;
+.star-cell.free .bingo-star {
+  color: #E65100;
+  font-family: 'Lazydog', 'Outfit', cursive;
   font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
 }
 
-.bingo-card .cell.marked {
-  background: linear-gradient(135deg, #276749, #38A169);
-  color: #FFFFFF;
-  border-color: #1C4532;
+.star-cell.marked {
+  background: #2E7D32;
+  transform: scale(0.92);
+}
+
+.star-cell.free.marked {
+  background: linear-gradient(135deg, #FFD54F, #FFA000);
+}
+
+.keep-open {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: #00838F;
+  line-height: 1.4;
 }
 
 .claim-btn {
-  background: linear-gradient(135deg, #C9A96E, #B8956A);
-  color: #FFFFFF;
+  background: #FFFFFF;
+  color: #006064;
   border: none;
   padding: 14px 28px;
-  font-size: 1.1rem;
-  border-radius: 12px;
+  font-size: 1.15rem;
+  border-radius: 28px;
   cursor: pointer;
-  font-weight: 700;
-  margin-top: 16px;
+  font-weight: 800;
   width: 100%;
+  max-width: 280px;
   letter-spacing: 0.5px;
+  box-shadow: 0 4px 16px rgba(0, 96, 100, 0.15);
   transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
 }
 
 .claim-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(201, 169, 110, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 96, 100, 0.25);
 }
 
 .claim-btn:disabled {
-  background: #A0AEC0;
+  background: #E0E0E0;
+  color: #9E9E9E;
   cursor: not-allowed;
   transform: none;
 }
