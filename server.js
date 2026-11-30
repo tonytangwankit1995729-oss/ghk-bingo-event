@@ -149,6 +149,42 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/mc/login' && req.method === 'POST') {
+    const body = await parseBody(req);
+    const ok = body.password === MC_PASSWORD;
+    res.writeHead(ok ? 200 : 401, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(ok ? { success: true } : { error: 'Invalid password' }));
+    return;
+  }
+
+  if (pathname === '/api/mc/enter-number' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unauthorized' })); return; }
+    const num = parseInt(body.number, 10);
+    if (isNaN(num) || num < 1 || num > 75 || state.calledNumbers.includes(num) || state.pendingNumber === num) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Invalid or duplicate number' }));
+      return;
+    }
+    state.pendingNumber = num;
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ pending: num }));
+    return;
+  }
+
+  if (pathname === '/api/mc/confirm-number' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD || state.pendingNumber == null) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'No pending or unauthorized' })); return; }
+    state.calledNumbers.push(state.pendingNumber);
+    state.pendingNumber = null;
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ confirmed: true }));
+    return;
+  }
+
   if (pathname === '/api/claim' && req.method === 'POST') {
     const body = await parseBody(req);
     const player = state.players.get(body.playerId);
@@ -162,7 +198,6 @@ const server = http.createServer(async (req, res) => {
     player.hasClaimed = true;
     state.winners.sort((a, b) => a.timestamp - b.timestamp);
     state.winners.forEach((w, i) => { w.rank = i + 1; w.prize = w.rank <= 3 ? 'Grand Prize' : 'Second Prize'; });
-    state.auditLog.push({ type: 'auto_approved', name: player.name, rank: state.winners.find(w => w.playerId === player.id).rank, timestamp });
     broadcastPublic();
     broadcastMC();
     const rank = state.winners.find(w => w.playerId === player.id).rank;
@@ -171,7 +206,36 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // serve static
+  if (pathname === '/api/mc/next-session' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unauthorized' })); return; }
+    if (state.currentSession >= 3) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Already on final session' })); return; }
+    state.currentSession += 1;
+    state.calledNumbers = [];
+    state.pendingNumber = null;
+    state.winners = [];
+    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ session: state.currentSession }));
+    return;
+  }
+
+  if (pathname === '/api/mc/refresh-session' && req.method === 'POST') {
+    const body = await parseBody(req);
+    if (body.password !== MC_PASSWORD) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'Unauthorized' })); return; }
+    state.calledNumbers = [];
+    state.pendingNumber = null;
+    state.winners = [];
+    state.players.forEach(p => { p.won = false; p.hasClaimed = false; });
+    broadcastPublic();
+    broadcastMC();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ refreshed: true }));
+    return;
+  }
+
   let filePath = path.join(__dirname, 'public', pathname === '/' ? 'index.html' : pathname);
   if (!filePath.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); res.end('Forbidden'); return; }
   serveStatic(req, res, filePath);
