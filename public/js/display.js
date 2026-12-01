@@ -3,10 +3,10 @@ const evtSource = new EventSource('/events');
 function updateDisplay(state) {
   const statusEl = document.getElementById('reg-status');
   if (state.registrationOpen) {
-    statusEl.textContent = 'Registration Open';
+    statusEl.textContent = 'Registration Open | 開放登記';
     statusEl.className = 'status open';
   } else {
-    statusEl.textContent = 'Registration Closed';
+    statusEl.textContent = 'Registration Closed | 登記已結束';
     statusEl.className = 'status closed';
   }
 
@@ -16,13 +16,13 @@ function updateDisplay(state) {
   }
   const playerCountEl = document.getElementById('player-count');
   if (playerCountEl) {
-    playerCountEl.textContent = `Players joined: ${state.playersCount || 0}`;
+    const count = state.playersCount || 0;
+    playerCountEl.textContent = `Players Joined: ${count} | 已參加人數：${count}`;
   }
 
   const called = state.calledHistory || [];
   const current = state.currentNumber;
 
-  // Latest number
   const numEl = document.getElementById('current-number');
   const newNum = current || '—';
   if (String(numEl.textContent) !== String(newNum)) {
@@ -31,59 +31,38 @@ function updateDisplay(state) {
     setTimeout(() => numEl.classList.remove('pulse'), 500);
   }
 
-  // All called numbers as compact chips (latest highlighted)
   const historyEl = document.getElementById('history-list');
   if (called.length === 0) {
-    historyEl.innerHTML = '<span style="color:#A0AEC0;font-size:0.85rem;">Awaiting first number...</span>';
+    historyEl.innerHTML = '<span style="color:#A0AEC0;font-size:0.85rem;">Awaiting first number... | 等待抽出首個號碼...</span>';
   } else {
-    // Show most recent first, or chronological — chronological is clearer for "all called"
     historyEl.innerHTML = called.map((n, i) => {
       const isLatest = n === current && i === called.length - 1;
       return `<span class="chip${isLatest ? ' latest' : ''}">${n}</span>`;
     }).join('');
   }
 
-  // Winners — always show 3 grand + 22 second-prize slots
   const winners = state.winners || [];
   const grandEl = document.getElementById('grand-winners');
   const mediumEl = document.getElementById('medium-winners');
 
-  // Grand: slots 1–3
   let grandHtml = '';
   for (let r = 1; r <= 3; r++) {
     const w = winners.find(x => x.rank === r);
     if (w) {
-      grandHtml += `
-        <div class="winner-slot grand">
-          <span class="rank">${String(r).padStart(2, '0')}</span>
-          <span class="name">${escapeHtml(w.name)}</span>
-        </div>`;
+      grandHtml += `<div class="winner-slot grand"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">${escapeHtml(w.name)}</span></div>`;
     } else {
-      grandHtml += `
-        <div class="winner-slot grand empty">
-          <span class="rank">${String(r).padStart(2, '0')}</span>
-          <span class="name">—</span>
-        </div>`;
+      grandHtml += `<div class="winner-slot grand empty"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">—</span></div>`;
     }
   }
   grandEl.innerHTML = grandHtml;
 
-  // Second prize: slots 4–25 in 2-column grid
   let mediumHtml = '';
   for (let r = 4; r <= 25; r++) {
     const w = winners.find(x => x.rank === r);
     if (w) {
-      mediumHtml += `
-        <div class="winner-slot">
-          <span class="rank">${String(r).padStart(2, '0')}</span>
-          <span class="name">${escapeHtml(w.name)}</span>
-        </div>`;
+      mediumHtml += `<div class="winner-slot"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">${escapeHtml(w.name)}</span></div>`;
     } else {
-      mediumHtml += `
-        <div class="winner-slot empty">
-          <span class="rank">${String(r).padStart(2, '0')}</span>
-          <span class="name">—</span>
-        </div>`;
+      mediumHtml += `<div class="winner-slot empty"><span class="rank">${String(r).padStart(2, '0')}</span><span class="name">—</span></div>`;
     }
   }
   mediumEl.innerHTML = mediumHtml;
@@ -99,10 +78,8 @@ evtSource.addEventListener('publicState', (e) => {
   updateDisplay(JSON.parse(e.data));
 });
 
-// Initial load
 fetch('/api/public-state').then(r => r.json()).then(updateDisplay).catch(() => {});
 
-// QR
 function generateQR() {
   const registerUrl = window.location.origin + '/register.html';
   const qrEl = document.getElementById('qr-code');
@@ -125,7 +102,7 @@ function generateQR() {
 
 generateQR();
 
-// ===== Slot Machine Draw =====
+// ===== Lucky Draw =====
 const spinBtn = document.getElementById('spin-btn');
 const statusEl = document.getElementById('slot-status');
 const reels = [
@@ -140,17 +117,13 @@ spinBtn.addEventListener('click', async () => {
   if (isSpinning) return;
   isSpinning = true;
   spinBtn.disabled = true;
-  statusEl.textContent = 'Spinning...';
-  statusEl.classList.add('spinning');
 
-  // Start rapid spinning animation
   const spinIntervals = reels.map((digitEl, i) => {
     return setInterval(() => {
       digitEl.textContent = Math.floor(Math.random() * 10);
     }, 50 + i * 15);
   });
 
-  // Spin visually for 1.5 seconds, then request the number
   setTimeout(async () => {
     spinIntervals.forEach(clearInterval);
 
@@ -162,24 +135,16 @@ spinBtn.addEventListener('click', async () => {
       const drawn = data.number;
       const padded = String(drawn).padStart(3, '0');
 
-      // Land on the correct digits
       reels[0].textContent = padded[0];
       reels[1].textContent = padded[1];
       reels[2].textContent = padded[2];
 
-      statusEl.textContent = `Drawn: ${drawn}`;
-      statusEl.classList.remove('spinning');
-
-      // SSE updates the called numbers and e-bingo cards now
       setTimeout(() => {
         isSpinning = false;
         spinBtn.disabled = false;
-        statusEl.textContent = 'Ready to spin';
       }, 1500);
 
     } catch (err) {
-      statusEl.textContent = err.message || 'Error — try again';
-      statusEl.classList.remove('spinning');
       isSpinning = false;
       spinBtn.disabled = false;
     }
