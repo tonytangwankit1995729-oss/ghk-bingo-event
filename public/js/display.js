@@ -33,7 +33,7 @@ function updateDisplay(state) {
 
   const historyEl = document.getElementById('history-list');
   if (called.length === 0) {
-    historyEl.innerHTML = '<span style="color:#A0AEC0;font-size:0.85rem;">Awaiting first number... | 等待抽出首個號碼...</span>';
+    historyEl.innerHTML = '<span class="awaiting-text">Awaiting first number... | 等待抽出首個號碼...</span>';
   } else {
     historyEl.innerHTML = called.map((n, i) => {
       const isLatest = n === current && i === called.length - 1;
@@ -104,7 +104,6 @@ generateQR();
 
 // ===== Lucky Draw =====
 const spinBtn = document.getElementById('spin-btn');
-const statusEl = document.getElementById('slot-status');
 const reels = [
   document.querySelector('#reel-1 .digit'),
   document.querySelector('#reel-2 .digit'),
