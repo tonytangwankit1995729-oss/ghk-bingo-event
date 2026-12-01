@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gleneagles Jingle-Jungle Bingo | 港怡聖誕「繃」紛樂</title>
+  <title>Gleneagles Bingo | 港怡「繺」紛樂</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="display-page">
   <div class="fullscreen-btn" onclick="document.documentElement.requestFullscreen()">⛶ Full Screen</div>
 
-  <!-- Christmas watercolor decorations (inline SVG — always visible) -->
+  <!-- Top Footer / Header Bar -->
+  <header class="top-banner">
+    <p>Gleneagles Bingo &nbsp;|&nbsp; 港怡「繺」紛樂 · Real-time Display 現場實時螢幕</p>
+  </header>
+
+  <!-- Christmas watercolor decorations -->
   <svg class="deco pine-tl" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
     <g opacity="0.85">
       <polygon points="60,8 20,70 100,70" fill="#2D5016"/>
@@ -46,25 +51,18 @@
       <div id="qr-container">
         <img id="qr-code" alt="Scan to Register" />
       </div>
-      <p class="instruction">Scan the QR code, enter your full name and get your e-Bingo card.<br>掃描二維碼，輸入姓名領取電子賓果卡。</p>
-      <div id="reg-status" class="status open">Registration Open</div>
-      <div id="player-count" class="player-count">Players joined: 0</div>
+      <p class="instruction">Scan the QR code, enter your full name and get your e-Bingo card.<br>掃描二維碼並輸入全名，領取專屬電子賓果卡。</p>
+      <div id="reg-status" class="status open">Registration Open | 開放登記</div>
+      <div id="player-count" class="player-count">Players Joined: 0 | 已參加人數：0</div>
     </section>
 
-    <!-- Center: Numbers (42%) -->
+    <!-- Center: Lucky Draw + Numbers (42%) -->
     <section class="section number-section">
-      <h2 id="session-label">Session 1 · 12:15</h2>
-      <div id="current-number" class="big-number">—</div>
-      <div class="history">
-        <h3>ALL CALLED NUMBERS · 所有已叫號碼</h3>
-        <div id="history-list" class="history-numbers"></div>
-      </div>
-
-      <!-- New Slot Machine Draw Section -->
+      <!-- Lucky Draw moved UP -->
       <div class="slot-section">
-        <h3>SLOT DRAW · 拉霸抽號</h3>
+        <h3>LUCKY DRAW · 幸運抽獎</h3>
         <div class="slot-machine">
-          <img src="assets/slot-machine-frame.jpg" alt="Slot Machine" class="slot-frame-img" />
+          <img src="assets/slot-machine-frame.jpg" alt="Lucky Draw" class="slot-frame-img" />
           <div class="reel-overlay">
             <div class="reel-window" id="reel-window-1">
               <div class="reel" id="reel-1"><span class="digit">0</span></div>
@@ -76,9 +74,16 @@
               <div class="reel" id="reel-3"><span class="digit">0</span></div>
             </div>
           </div>
-          <button id="spin-btn" class="spin-btn">SPIN</button>
+          <button id="spin-btn" class="spin-btn">SPIN | 抽獎</button>
         </div>
-        <div id="slot-status" class="slot-status">Ready to spin</div>
+      </div>
+
+      <!-- Session + Called Numbers moved DOWN -->
+      <h2 id="session-label">Session 1 · 12:15</h2>
+      <div id="current-number" class="big-number">—</div>
+      <div class="history">
+        <h3>ALL CALLED NUMBERS · 所有已抽出號碼</h3>
+        <div id="history-list" class="history-numbers"></div>
       </div>
     </section>
 
@@ -87,7 +92,7 @@
       <h2>WINNERS | 得獎名單</h2>
       <div class="prize-group">
         <h3 class="grand">GRAND PRIZE · 大獎</h3>
-        <p class="sub-label">First 3 Quickest Winners | 首 3 名最快連線</p>
+        <p class="sub-label">First 3 Quickest Winners | 首 3 名最快連線得獎者</p>
         <div id="grand-winners" class="winners-list grand"></div>
       </div>
       <div class="prize-group">
@@ -97,10 +102,6 @@
       </div>
     </section>
   </div>
-
-  <footer>
-    <p>Gleneagles Jingle-Jungle Bingo &nbsp;·&nbsp; 港怡聖誕「繃」紛樂 &nbsp;·&nbsp; Real-time Display</p>
-  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="js/display.js"></script>
