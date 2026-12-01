@@ -15,7 +15,7 @@ body.display-page { background: #FFFFFF; overflow: hidden; }
 .snow-tr { top: 50px; right: 50px; width: 70px; height: 70px; }
 .fullscreen-btn { position: fixed; top: 52px; right: 12px; background: rgba(255,255,255,0.9); border: 1px solid var(--border); color: var(--charcoal); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; z-index: 100; }
 
-/* Top Banner (was footer) */
+/* Top Banner */
 .top-banner {
   background: #F8FAFC;
   text-align: center;
@@ -35,11 +35,7 @@ body.display-page { background: #FFFFFF; overflow: hidden; }
 .section h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; text-align: center; color: var(--charcoal); letter-spacing: 0.5px; text-transform: uppercase; }
 
 /* Left panel — vertically centered */
-.qr-section {
-  align-items: center;
-  text-align: center;
-  justify-content: center;
-}
+.qr-section { align-items: center; text-align: center; justify-content: center; }
 #qr-container { background: white; padding: 8px; border-radius: 12px; margin: 6px 0; border: 1px solid var(--gold-light); }
 #qr-code { width: 180px; height: 180px; display: block; }
 .instruction { font-size: 0.8rem; line-height: 1.4; max-width: 220px; margin: 8px 0 6px; color: var(--text-muted); }
@@ -57,9 +53,18 @@ body.display-page { background: #FFFFFF; overflow: hidden; }
 .history-numbers { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start; overflow: hidden; flex: 1; }
 .history-numbers .chip { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem; border: 1.5px solid var(--chip-border); background: #FFFFFF; color: var(--charcoal); }
 .history-numbers .chip.latest { background: var(--gold); color: #FFFFFF; border-color: var(--gold-deep); }
+.awaiting-text { font-family: 'Outfit', sans-serif; font-size: 0.68rem; color: #A0AEC0; font-weight: 500; letter-spacing: 0.3px; }
 
-/* Lucky Draw — reels fit the image windows */
-.slot-section { width: 100%; margin-bottom: 6px; display: flex; flex-direction: column; align-items: center; }
+/* Divider between SPIN and Session */
+.section-divider {
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  margin: 10px 0 8px;
+}
+
+/* Lucky Draw */
+.slot-section { width: 100%; margin-bottom: 4px; display: flex; flex-direction: column; align-items: center; }
 .slot-section h3 { font-size: 0.75rem; margin-bottom: 4px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 .slot-machine { position: relative; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .slot-frame-img { width: 100%; height: auto; display: block; border-radius: 10px; pointer-events: none; }
@@ -86,7 +91,9 @@ body.display-page { background: #FFFFFF; overflow: hidden; }
 
 /* Winners */
 .winners-section { overflow: hidden; }
-.prize-group { margin-bottom: 6px; }
+.prize-group { margin-bottom: 4px; }
+.prize-group.grand-group { margin-bottom: 2px; }
+.prize-group.second-group { margin-top: 4px; }
 .prize-group h3 { font-size: 0.85rem; margin-bottom: 2px; padding-bottom: 3px; border-bottom: 1px solid var(--gold-light); }
 .prize-group h3.grand { color: var(--gold-deep); }
 .prize-group h3.medium { color: #5A7A9A; }
@@ -98,6 +105,14 @@ body.display-page { background: #FFFFFF; overflow: hidden; }
 .winner-slot .rank { font-weight: 800; min-width: 20px; color: var(--gold-deep); font-size: 0.74rem; }
 .winner-slot .name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .winner-slot.empty .name { color: #A0AEC0; font-weight: 400; }
+
+/* Divider between Grand Prize and Second Prize */
+.prize-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  margin: 8px 0 6px;
+}
 
 @media (max-width: 1400px) {
   .container { grid-template-columns: 22% 44% 34%; gap: 10px; padding: 10px; }
