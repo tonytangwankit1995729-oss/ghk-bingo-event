@@ -1,4 +1,4 @@
-/* Gleneagles Jingle-Jungle Bingo — complete styles: stage + slot + card + MC */
+/* Gleneagles Bingo — complete styles: stage + slot + card + MC */
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -10,67 +10,101 @@
 body { font-family: 'Outfit', system-ui, sans-serif; background: #FFFFFF; color: var(--text); min-height: 100vh; }
 body.display-page { background: #FFFFFF; overflow: hidden; }
 .deco { position: fixed; pointer-events: none; z-index: 0; opacity: 0.22; }
-.pine-tl { top: -10px; left: -20px; width: 140px; height: 160px; }
-.bell-br { bottom: -20px; right: -10px; width: 110px; height: 130px; }
-.snow-tr { top: 15px; right: 50px; width: 80px; height: 80px; }
-.fullscreen-btn { position: fixed; top: 12px; right: 12px; background: rgba(255,255,255,0.9); border: 1px solid var(--border); color: var(--charcoal); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; z-index: 100; }
-.container { display: grid; grid-template-columns: 24% 42% 34%; height: calc(100vh - 48px); gap: 16px; padding: 16px 20px; position: relative; z-index: 1; }
-.section { background: #FFFFFF; border-radius: 16px; padding: 18px 16px; border: 1.5px solid var(--border); box-shadow: 0 4px 24px rgba(201, 169, 110, 0.12); display: flex; flex-direction: column; overflow: hidden; }
-.section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; text-align: center; color: var(--charcoal); letter-spacing: 0.6px; text-transform: uppercase; }
-.qr-section { align-items: center; text-align: center; }
-#qr-container { background: white; padding: 10px; border-radius: 12px; margin: 8px 0; border: 1px solid var(--gold-light); }
-#qr-code { width: 190px; height: 190px; display: block; }
-.instruction { font-size: 0.82rem; line-height: 1.4; max-width: 230px; margin: 10px 0 8px; color: var(--text-muted); }
-.status { padding: 5px 14px; border-radius: 20px; font-weight: 600; font-size: 0.78rem; }
+.pine-tl { top: 40px; left: -20px; width: 120px; height: 140px; }
+.bell-br { bottom: -20px; right: -10px; width: 100px; height: 120px; }
+.snow-tr { top: 50px; right: 50px; width: 70px; height: 70px; }
+.fullscreen-btn { position: fixed; top: 52px; right: 12px; background: rgba(255,255,255,0.9); border: 1px solid var(--border); color: var(--charcoal); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; z-index: 100; }
+
+/* Top Banner (was footer) */
+.top-banner {
+  background: #F8FAFC;
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--charcoal);
+  border-bottom: 1.5px solid var(--border);
+  position: relative;
+  z-index: 10;
+  letter-spacing: 0.3px;
+}
+.top-banner p { margin: 0; }
+
+.container { display: grid; grid-template-columns: 24% 42% 34%; height: calc(100vh - 52px); gap: 14px; padding: 12px 16px; position: relative; z-index: 1; }
+.section { background: #FFFFFF; border-radius: 16px; padding: 14px 12px; border: 1.5px solid var(--border); box-shadow: 0 4px 24px rgba(201, 169, 110, 0.12); display: flex; flex-direction: column; overflow: hidden; }
+.section h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; text-align: center; color: var(--charcoal); letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* Left panel — vertically centered */
+.qr-section {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}
+#qr-container { background: white; padding: 8px; border-radius: 12px; margin: 6px 0; border: 1px solid var(--gold-light); }
+#qr-code { width: 180px; height: 180px; display: block; }
+.instruction { font-size: 0.8rem; line-height: 1.4; max-width: 220px; margin: 8px 0 6px; color: var(--text-muted); }
+.status { padding: 5px 12px; border-radius: 20px; font-weight: 600; font-size: 0.75rem; }
 .status.open { background: #E6F4EA; color: #1E7E34; border: 1px solid #B7E4C7; }
-.player-count { margin-top: 8px; padding: 5px 12px; background: rgba(201, 169, 110, 0.12); border: 1px solid var(--gold-light); border-radius: 20px; font-size: 0.82rem; font-weight: 600; color: var(--gold-deep); }
+.player-count { margin-top: 6px; padding: 5px 12px; background: rgba(201, 169, 110, 0.12); border: 1px solid var(--gold-light); border-radius: 20px; font-size: 0.78rem; font-weight: 600; color: var(--gold-deep); }
+
+/* Center panel */
 .number-section { align-items: center; }
-.big-number { font-size: 4.8rem; font-weight: 800; line-height: 0.9; color: var(--gold-deep); margin: 2px 0 4px; letter-spacing: -2px; }
+.big-number { font-size: 4.2rem; font-weight: 800; line-height: 0.9; color: var(--gold-deep); margin: 2px 0 4px; letter-spacing: -2px; }
 .big-number.pulse { animation: pulse 0.5s ease; }
 @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
-.history { width: 100%; margin-top: 4px; flex: 1; display: flex; flex-direction: column; min-height: 90px; }
-.history h3 { font-size: 0.72rem; margin-bottom: 6px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.history { width: 100%; margin-top: 4px; flex: 1; display: flex; flex-direction: column; min-height: 60px; }
+.history h3 { font-size: 0.7rem; margin-bottom: 5px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
 .history-numbers { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: flex-start; overflow: hidden; flex: 1; }
-.history-numbers .chip { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; border: 1.5px solid var(--chip-border); background: #FFFFFF; color: var(--charcoal); }
+.history-numbers .chip { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem; border: 1.5px solid var(--chip-border); background: #FFFFFF; color: var(--charcoal); }
 .history-numbers .chip.latest { background: var(--gold); color: #FFFFFF; border-color: var(--gold-deep); }
 
-/* Slot Machine */
-.slot-section { width: 100%; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gold-light); display: flex; flex-direction: column; align-items: center; }
-.slot-section h3 { font-size: 0.72rem; margin-bottom: 6px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-.slot-machine { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.slot-frame-img { width: 100%; height: auto; display: block; border-radius: 12px; pointer-events: none; }
+/* Lucky Draw — reels fit the image windows */
+.slot-section { width: 100%; margin-bottom: 6px; display: flex; flex-direction: column; align-items: center; }
+.slot-section h3 { font-size: 0.75rem; margin-bottom: 4px; color: var(--text-muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.slot-machine { position: relative; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.slot-frame-img { width: 100%; height: auto; display: block; border-radius: 10px; pointer-events: none; }
 .reel-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-.reel-window { position: absolute; width: 15%; height: 30%; background: rgba(255,255,255,0.95); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 6px rgba(0,0,0,0.2); border: 1px solid rgba(201,169,110,0.6); }
-#reel-window-1 { left: 24%; top: 31%; }
-#reel-window-2 { left: 42.5%; top: 31%; }
-#reel-window-3 { left: 61%; top: 31%; }
-.digit { font-size: 2rem; font-weight: 800; color: #1A202C; font-family: 'Outfit', sans-serif; letter-spacing: -1px; }
-.spin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #FFFFFF; border: none; padding: 10px 28px; font-size: 0.95rem; font-weight: 800; border-radius: 10px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 3px 10px rgba(201,169,110,0.4); position: relative; z-index: 2; }
+.reel-window {
+  position: absolute;
+  width: 14%;
+  height: 26%;
+  background: rgba(255,255,255,0.92);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.15);
+}
+#reel-window-1 { left: 25.5%; top: 33%; }
+#reel-window-2 { left: 43%; top: 33%; }
+#reel-window-3 { left: 60.5%; top: 33%; }
+.digit { font-size: 1.8rem; font-weight: 800; color: #1A202C; font-family: 'Outfit', sans-serif; letter-spacing: -1px; }
+.spin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #FFFFFF; border: none; padding: 8px 22px; font-size: 0.9rem; font-weight: 800; border-radius: 8px; cursor: pointer; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 3px 10px rgba(201,169,110,0.4); position: relative; z-index: 2; }
 .spin-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.slot-status { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
-.slot-status.spinning { color: var(--gold-deep); }
 
-/* Winners (stage) */
+/* Winners */
 .winners-section { overflow: hidden; }
-.prize-group { margin-bottom: 8px; }
-.prize-group h3 { font-size: 0.88rem; margin-bottom: 2px; padding-bottom: 3px; border-bottom: 1px solid var(--gold-light); }
+.prize-group { margin-bottom: 6px; }
+.prize-group h3 { font-size: 0.85rem; margin-bottom: 2px; padding-bottom: 3px; border-bottom: 1px solid var(--gold-light); }
 .prize-group h3.grand { color: var(--gold-deep); }
 .prize-group h3.medium { color: #5A7A9A; }
-.sub-label { font-size: 0.65rem; color: var(--text-muted); margin: 1px 0 5px; text-align: center; }
-.winners-list { display: flex; flex-direction: column; gap: 3px; }
-.winners-list.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; }
-.winner-slot { background: #F8FAFC; border: 1px solid var(--gold-light); border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; gap: 6px; font-size: 0.76rem; min-height: 26px; }
+.sub-label { font-size: 0.62rem; color: var(--text-muted); margin: 1px 0 4px; text-align: center; }
+.winners-list { display: flex; flex-direction: column; gap: 2px; }
+.winners-list.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 5px; }
+.winner-slot { background: #F8FAFC; border: 1px solid var(--gold-light); border-radius: 5px; padding: 3px 7px; display: flex; align-items: center; gap: 5px; font-size: 0.72rem; min-height: 24px; }
 .winner-slot.grand { border-left: 3px solid var(--gold); background: linear-gradient(90deg, rgba(201,169,110,0.08), #FFFFFF); }
-.winner-slot .rank { font-weight: 800; min-width: 22px; color: var(--gold-deep); font-size: 0.78rem; }
+.winner-slot .rank { font-weight: 800; min-width: 20px; color: var(--gold-deep); font-size: 0.74rem; }
 .winner-slot .name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .winner-slot.empty .name { color: #A0AEC0; font-weight: 400; }
-footer { text-align: center; padding: 8px; font-size: 0.7rem; color: var(--text-muted); background: #F8FAFC; position: relative; z-index: 1; }
+
 @media (max-width: 1400px) {
-  .container { grid-template-columns: 22% 44% 34%; gap: 12px; padding: 12px; }
-  .big-number { font-size: 4rem; }
-  #qr-code { width: 160px; height: 160px; }
-  .history-numbers .chip { width: 28px; height: 28px; font-size: 0.68rem; }
+  .container { grid-template-columns: 22% 44% 34%; gap: 10px; padding: 10px; }
+  .big-number { font-size: 3.6rem; }
+  #qr-code { width: 150px; height: 150px; }
+  .history-numbers .chip { width: 26px; height: 26px; font-size: 0.65rem; }
+  .top-banner { font-size: 1rem; padding: 8px 12px; }
 }
 
 /* ===== Registration Page & e-Bingo Card ===== */
@@ -126,21 +160,9 @@ footer { text-align: center; padding: 8px; font-size: 0.7rem; color: var(--text-
 }
 
 /* ===== MC Control Panel ===== */
-.mc-page {
-  background: #F7FAFC;
-  min-height: 100vh;
-  padding: 20px 16px 40px;
-  font-family: 'Outfit', system-ui, sans-serif;
-}
+.mc-page { background: #F7FAFC; min-height: 100vh; padding: 20px 16px 40px; font-family: 'Outfit', system-ui, sans-serif; }
 .mc-container { max-width: 1100px; margin: 0 auto; }
-.mc-card {
-  background: #FFFFFF;
-  border-radius: 16px;
-  padding: 22px 20px;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-  margin-bottom: 16px;
-}
+.mc-card { background: #FFFFFF; border-radius: 16px; padding: 22px 20px; border: 1px solid #E2E8F0; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
 .mc-card.login-card { max-width: 400px; margin: 60px auto; text-align: center; }
 .mc-card.login-card h1 { font-size: 1.6rem; margin-bottom: 16px; color: var(--charcoal); }
 .mc-card.login-card input { width: 100%; padding: 12px 14px; font-size: 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; margin-bottom: 12px; font-family: inherit; }
